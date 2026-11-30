@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thống kê & Báo cáo tiêm chủng</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/mobile.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: transparent;
+            color: #1f2937;
+        }
+
+        .page {
+            width: 100%;
+            min-width: 0;
+            padding: 0;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            min-width: 0;
+        }
+
+        /* BỘ LỌC */
+
+        .filter-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .filter-grid>.filter-group:not([hidden]) {
+            flex: 1 1 180px;
+            min-width: 0;
+        }
+
+        .filter-group[hidden] {
+            display: none !important;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #01579b;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            min-width: 0;
+            padding: 8px 9px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 12px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* NÚT */
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-weight: 600;
+            white-space: nowrap;
+            font-family: inherit;
+            width: auto;
+        }
+
+        .btn-primary {
+            background: #0288d1;
+            color: #fff;
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: #0288d1;
+            border: 1px solid #0288d1;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #01579b;
+            margin-bottom: 10px;
+        }
+
+        /* THỐNG KÊ TỔNG QUAN */
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .overview-card {
+            background: linear-gradient(135deg, #f8fbff, #eef7ff);
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 12px;
+            min-height: 88px;
+            min-width: 0;
+        }
+
+        .overview-card-title {
+            color: #607d8b;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .overview-card-value {
+            font-size: 23px;
+            font-weight: 700;
+            color: #0277bd;
+        }
+
+        /* BIỂU ĐỒ */
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .chart-box {
+            height: 220px;
+            min-width: 0;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 10px;
+            background: #fff;
+            position: relative;
+        }
+
+        .chart-box canvas {
+            max-height: 180px !important;
+        }
+
+        /* BẢNG CHI TIẾT VACCINE */
+
+        .table-wrap {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-wrap table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .table-wrap th {
+            background: #0288d1;
+            color: #fff;
+            padding: 9px 7px;
+            border: 1px solid #dbeafe;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .table-wrap td {
+            padding: 8px 7px;
+            border: 1px solid #dbeafe;
+            background: #fff;
+            vertical-align: middle;
+        }
+
+        .table-wrap tbody tr:nth-child(even) td {
+            background: #f8fbff;
+        }
+
+        .table-wrap tbody tr:hover td {
+            background: #eef7ff;
+        }
+
+        .table-wrap th:first-child,
+        .table-wrap td:first-child {
+            width: 65px;
+            text-align: center;
+        }
+
+        .table-wrap th:nth-child(2),
+        .table-wrap td:nth-child(2) {
+            min-width: 190px;
+            text-align: left;
+        }
+
+        .table-wrap th:nth-child(n+3),
+        .table-wrap td:nth-child(n+3) {
+            text-align: center;
+        }
+
+        .text-center {
+            text-align: center !important;
+        }
+
+        /* TRẠNG THÁI TỒN KHO */
+
+        .status-pill {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-ok {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-low {
+            background: #fff8e1;
+            color: #ef6c00;
+        }
+
+        .status-empty {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        /* XUẤT BÁO CÁO */
+
+        .section-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #reportMessage {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #e53935;
+            min-height: 16px;
+        }
+
+        /* TABLET */
+
+        @media (max-width: 1100px) {
+            .overview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .chart-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 700px) {
+
+            html,
+            body {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+
+            .page {
+                width: 100%;
+                min-width: 0;
+                padding: 0;
+            }
+
+            .card {
+                width: 100%;
+                min-width: 0;
+                padding: 10px;
+                margin-bottom: 10px;
+                border-radius: 10px;
+            }
+
+            .filter-grid {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .filter-grid>.filter-group:not([hidden]) {
+                flex: none;
+                width: 100%;
+            }
+
+            .filter-group input,
+            .filter-group select {
+                display: block;
+                width: 100%;
+                min-width: 0;
+                max-width: 100%;
+                height: 38px;
+            }
+
+            .filter-actions {
+                justify-content: flex-end;
+                gap: 8px;
+            }
+
+            .filter-actions .btn {
+                width: auto;
+                max-width: 100%;
+            }
+
+            .overview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            .overview-card {
+                min-width: 0;
+                min-height: 85px;
+                padding: 10px;
+                border-radius: 9px;
+            }
+
+            .overview-card-title {
+                font-size: 11px;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+            }
+
+            .overview-card-value {
+                font-size: 20px;
+            }
+
+            .chart-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 10px;
+            }
+
+            .chart-box {
+                width: 100%;
+                min-width: 0;
+                height: 260px;
+                padding: 8px;
+                overflow: hidden;
+            }
+
+            .chart-box canvas {
+                display: block;
+                width: 100% !important;
+                max-width: 100% !important;
+                max-height: none !important;
+            }
+
+            /* Chỉ bảng được cuộn ngang */
+
+            .card .table-wrap {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
+                overflow-y: hidden !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .card .table-wrap>table {
+                display: table !important;
+                table-layout: fixed !important;
+                width: 1100px !important;
+                min-width: 1100px !important;
+                border-collapse: collapse;
+            }
+
+            .card .table-wrap>table>thead {
+                display: table-header-group !important;
+            }
+
+            .card .table-wrap>table>tbody {
+                display: table-row-group !important;
+            }
+
+            .card .table-wrap>table tr {
+                display: table-row !important;
+            }
+
+            .card .table-wrap>table th,
+            .card .table-wrap>table td {
+                display: table-cell !important;
+                position: static !important;
+                float: none !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                white-space: nowrap !important;
+                word-break: normal !important;
+                overflow-wrap: normal !important;
+                vertical-align: middle !important;
+                padding: 8px !important;
+                font-size: 11px;
+                text-align: center;
+            }
+
+            .card .table-wrap>table th:first-child,
+            .card .table-wrap>table td:first-child {
+                width: 60px !important;
+                text-align: center !important;
+            }
+
+            .card .table-wrap>table th:nth-child(2),
+            .card .table-wrap>table td:nth-child(2) {
+                width: 180px !important;
+                text-align: left !important;
+            }
+
+            .card .table-wrap .status-pill {
+                display: inline-block !important;
+                white-space: nowrap;
+            }
+
+            .section-actions {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .section-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .section-title {
+                font-size: 15px;
+                margin-bottom: 10px;
+            }
+        }
+
+        /* ==========================================
+   THỐNG KÊ BÁO CÁO - ĐỒNG BỘ DESKTOP 35PX
+========================================== */
+        @media (min-width: 1101px) {
+
+            /* Các ô lọc thống kê */
+            .filter-grid .filter-group input,
+            .filter-grid .filter-group select {
+                width: 100%;
+                height: 35px;
+                min-height: 35px;
+                padding: 0 10px;
+
+                border-radius: 8px;
+                font-size: 13px;
+                box-sizing: border-box;
+            }
+
+            /* Hai nút lọc và hai nút xuất báo cáo */
+            .filter-actions .btn,
+            .section-actions .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+
+                width: auto;
+                height: 35px;
+                min-height: 35px;
+                padding: 0 12px;
+
+                border-radius: 8px;
+                font-size: 13px;
+                font-weight: 600;
+                line-height: 1;
+                white-space: nowrap;
+                box-sizing: border-box;
+            }
+
+            /* Icon trong các nút */
+            .filter-actions .btn .material-symbols-rounded,
+            .section-actions .btn .material-symbols-rounded {
+                font-size: 18px;
+                line-height: 1;
+                flex-shrink: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+
+        <!-- BỘ LỌC THỐNG KÊ -->
+
+        <div class="card">
+            <div class="filter-grid">
+
+                <div class="filter-group">
+                    <label for="reportType">Kiểu thống kê</label>
+                    <select id="reportType">
+                        <option value="day">Theo ngày</option>
+                        <option value="month">Theo tháng</option>
+                        <option value="year">Theo năm</option>
+                    </select>
+                </div>
+
+                <div class="filter-group" id="fromDateGroup">
+                    <label for="fromDate">Từ ngày</label>
+                    <input type="date" id="fromDate">
+                </div>
+
+                <div class="filter-group" id="toDateGroup">
+                    <label for="toDate">Đến ngày</label>
+                    <input type="date" id="toDate">
+                </div>
+
+                <div class="filter-group" id="monthGroup" hidden>
+                    <label for="filterMonth">Từ tháng</label>
+                    <select id="filterMonth"></select>
+                </div>
+
+                <div class="filter-group" id="toMonthGroup" hidden>
+                    <label for="filterToMonth">Đến tháng</label>
+                    <select id="filterToMonth"></select>
+                </div>
+
+                <div class="filter-group" id="yearGroup" hidden>
+                    <label for="filterYear" id="filterYearLabel">Chọn năm</label>
+                    <input type="number" id="filterYear" min="2000" max="2100" step="1">
+                </div>
+
+                <div class="filter-group" id="toYearGroup" hidden>
+                    <label for="filterToYear">Đến năm</label>
+                    <input type="number" id="filterToYear" min="2000" max="2100" step="1">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterVaccine">Loại vaccine</label>
+                    <select id="filterVaccine">
+                        <option value="ALL">Tất cả vaccine</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button class="btn btn-outline" id="btnResetFilters" type="button">
+                    <span class="material-symbols-rounded">
+                        restart_alt
+                    </span>
+                    <span>Đặt lại bộ lọc</span>
+                </button>
+
+                <button class="btn btn-primary" id="btnReloadAll" type="button">
+                    <span class="material-symbols-rounded">
+                        filter_alt
+                    </span>
+                    <span>Áp dụng bộ lọc</span>
+                </button>
+            </div>
+
+            <div id="reportMessage"></div>
+        </div>
+
+        <!-- THỐNG KÊ TỔNG QUAN -->
+
+        <div class="card">
+            <div class="section-title">Thống kê tiêm chủng</div>
+
+            <div class="overview-grid">
+
+                <div class="overview-card">
+                    <div class="overview-card-title">
+                        Tổng lịch tiêm
+                    </div>
+                    <div class="overview-card-value" id="totalSchedules">0</div>
+                </div>
+
+                <div class="overview-card">
+                    <div class="overview-card-title">
+                        Lịch chờ tiêm
+                    </div>
+                    <div class="overview-card-value" id="pendingSchedules">0</div>
+                </div>
+
+                <div class="overview-card">
+                    <div class="overview-card-title">
+                        Tổng mũi đã tiêm
+                    </div>
+                    <div class="overview-card-value" id="totalDosesInjected">0</div>
+                </div>
+
+                <div class="overview-card">
+                    <div class="overview-card-title">
+                        Tổng liều trong kho
+                    </div>
+                    <div class="overview-card-value" id="totalStockDoses">0</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- BIỂU ĐỒ -->
+
+        <div class="card">
+            <div class="section-title">Biểu đồ tiêm chủng</div>
+
+            <div class="chart-grid">
+                <div class="chart-box">
+                    <canvas id="chartInjectedByVaccine"></canvas>
+                </div>
+
+                <div class="chart-box">
+                    <canvas id="chartStockByVaccine"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHI TIẾT VACCINE -->
+
+        <div class="card">
+            <div class="section-title">Chi tiết vaccine</div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Vaccine</th>
+                            <th>Số mũi đã tiêm</th>
+                            <th>Số lịch chờ tiêm</th>
+                            <th>Số lịch đã hủy</th>
+                            <th>Tổng lịch</th>
+                            <th>Tồn kho</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tblVaccineReport">
+                        <tr>
+                            <td colspan="8" class="text-center">
+                                Chưa có dữ liệu thống kê
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- XUẤT BÁO CÁO -->
+
+        <div class="card">
+            <div class="section-title">Xuất báo cáo</div>
+
+            <div class="section-actions">
+                <button class="btn btn-primary" id="btnRefreshData" type="button">
+                    <span class="material-symbols-rounded">
+                        sync
+                    </span>
+                    <span>Cập nhật số liệu</span>
+                </button>
+
+                <button class="btn btn-outline" id="btnExportVaccineReport" type="button">
+                    <span class="material-symbols-rounded">
+                        download
+                    </span>
+                    <span>Xuất báo cáo vaccine</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="../../js/common/jwt-handler.js"></script>
+    <script src="../../js/nhan-vien-y-te/thongke-baocao.js"></script>
+</body>
+
+</html>
