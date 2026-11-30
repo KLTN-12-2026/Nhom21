@@ -1,0 +1,624 @@
+/* =========================================================
+   TABLE RESPONSIVE DÙNG CHUNG
+   ---------------------------------------------------------
+   DESKTOP:
+   - Giữ nguyên bảng bình thường
+
+   MOBILE <= 768px:
+   - Ẩn header của bảng
+   - Mỗi dòng <tr> trở thành 1 card
+   - Không kéo ngang
+   - Chỉ kéo dọc
+   - Label lấy từ data-label của từng <td>
+========================================================= */
+
+
+/* =========================================================
+   TABLE -> CARD
+   TABLET + MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    /* =====================================================
+       KHUNG CHỨA BẢNG
+
+       Không cho bảng tạo thanh cuộn ngang.
+    ===================================================== */
+
+    .table-wrap,
+    .table-container,
+    .table-responsive {
+        width: 100%;
+        max-width: 100%;
+
+        overflow-x: visible !important;
+        overflow-y: visible !important;
+
+        background: transparent;
+
+        border: none;
+
+        border-radius: 0;
+    }
+
+
+    /* =====================================================
+       TABLE
+
+       Bỏ min-width của desktop.
+       Table phải vừa đúng chiều rộng mobile.
+    ===================================================== */
+
+    .table-wrap table,
+    .table-container table,
+    .table-responsive table {
+        display: block !important;
+
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+
+        margin: 0;
+
+        background: transparent;
+
+        border-collapse: separate;
+        border-spacing: 0;
+
+        table-layout: auto;
+    }
+
+
+    /* =====================================================
+       ẨN HEADER TABLE
+
+       Desktop:
+       STT | Người | Vaccine | Ngày | ...
+
+       Mobile:
+       label được đưa vào từng dòng bằng data-label.
+    ===================================================== */
+
+    .table-wrap thead,
+    .table-container thead,
+    .table-responsive thead {
+        display: none !important;
+    }
+
+
+    /* =====================================================
+       TBODY
+
+       Danh sách card xếp dọc.
+    ===================================================== */
+
+    .table-wrap tbody,
+    .table-container tbody,
+    .table-responsive tbody {
+        display: flex !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        flex-direction: column;
+
+        gap: 12px;
+    }
+
+
+    /* =====================================================
+       MỖI TR = 1 CARD
+    ===================================================== */
+
+    .table-wrap tbody tr,
+    .table-container tbody tr,
+    .table-responsive tbody tr {
+        display: block !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        margin: 0;
+
+        padding: 12px;
+
+        overflow: hidden;
+
+        background: #ffffff !important;
+
+        border: 1px solid #dbeafe;
+
+        border-radius: 10px;
+
+        box-shadow:
+            0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+
+    /* Không đổi màu card khi hover */
+
+    .table-wrap tbody tr:hover,
+    .table-container tbody tr:hover,
+    .table-responsive tbody tr:hover {
+        background: #ffffff !important;
+    }
+
+
+    /* =====================================================
+       CELL
+
+       Mỗi cell chia thành:
+
+       Label        Giá trị
+       Vaccine      Imojev
+       Ngày & giờ   05/10/2026
+    ===================================================== */
+
+    .table-wrap tbody td,
+    .table-container tbody td,
+    .table-responsive tbody td {
+        display: grid !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        min-width: 0 !important;
+        min-height: 38px;
+
+        grid-template-columns:
+            105px minmax(0, 1fr);
+
+        column-gap: 10px;
+
+        align-items: center;
+
+        padding: 8px 0 !important;
+
+        background: transparent !important;
+
+        border: none !important;
+        border-bottom:
+            1px solid #eef2f7 !important;
+
+        color: #111827;
+
+        font-size: 12px;
+        font-weight: 400;
+
+        line-height: 1.4;
+
+        text-align: left !important;
+
+        white-space: normal !important;
+
+        word-break: break-word;
+
+        overflow-wrap: anywhere;
+    }
+
+
+    /* Cell cuối không cần đường kẻ */
+
+    .table-wrap tbody td:last-child,
+    .table-container tbody td:last-child,
+    .table-responsive tbody td:last-child {
+        border-bottom: none !important;
+    }
+
+
+    /* =====================================================
+       LABEL
+
+       Ví dụ HTML:
+
+       <td data-label="Vaccine">
+           Imojev
+       </td>
+
+       sẽ thành:
+
+       Vaccine       Imojev
+    ===================================================== */
+
+    .table-wrap tbody td::before,
+    .table-container tbody td::before,
+    .table-responsive tbody td::before {
+        content: attr(data-label);
+
+        display: block !important;
+
+        min-width: 0;
+
+        color: #475569;
+
+        font-size: 11px;
+        font-weight: 600;
+
+        line-height: 1.35;
+
+        text-align: left;
+
+        white-space: normal;
+
+        word-break: break-word;
+    }
+
+
+    /* =====================================================
+       STT
+
+       Không cần hiển thị STT trên mobile.
+    ===================================================== */
+
+    .table-wrap tbody td[data-label="STT"],
+    .table-container tbody td[data-label="STT"],
+    .table-responsive tbody td[data-label="STT"] {
+        display: none !important;
+    }
+
+
+    /* =====================================================
+       NGƯỜI ĐƯỢC TIÊM
+
+       Đưa thành tiêu đề của card.
+    ===================================================== */
+
+    .table-wrap tbody td[data-label="Người được tiêm"],
+    .table-container tbody td[data-label="Người được tiêm"],
+    .table-responsive tbody td[data-label="Người được tiêm"] {
+        display: block !important;
+
+        width: 100% !important;
+
+        min-height: 0;
+
+        margin: 0 0 3px 0;
+
+        padding:
+            2px 0 10px 0 !important;
+
+        background: transparent !important;
+
+        border-bottom:
+            1px solid #dbeafe !important;
+
+        color: #0f172a;
+
+        font-size: 14px;
+        font-weight: 600;
+
+        line-height: 1.4;
+
+        text-align: left !important;
+    }
+
+
+    /* Không hiện chữ "Người được tiêm" */
+
+    .table-wrap tbody td[data-label="Người được tiêm"]::before,
+
+    .table-container tbody td[data-label="Người được tiêm"]::before,
+
+    .table-responsive tbody td[data-label="Người được tiêm"]::before {
+        display: none !important;
+
+        content: none !important;
+    }
+
+
+    /* =====================================================
+       BADGE
+    ===================================================== */
+
+    .status-badge,
+    .payment-badge,
+    .method-badge,
+    .badge {
+        width: fit-content;
+        max-width: 100%;
+
+        min-height: 25px;
+
+        padding: 5px 8px;
+
+        display: inline-flex;
+
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 999px;
+
+        font-size: 10px;
+
+        line-height: 1.25;
+
+        white-space: normal;
+    }
+
+
+    /* =====================================================
+       CỘT THAO TÁC
+    ===================================================== */
+
+    .table-wrap tbody td[data-label="Thao tác"],
+    .table-container tbody td[data-label="Thao tác"],
+    .table-responsive tbody td[data-label="Thao tác"] {
+        display: block !important;
+
+        width: 100% !important;
+
+        padding:
+            10px 0 0 0 !important;
+
+        border-bottom: none !important;
+    }
+
+
+    /* Không cần chữ "Thao tác" */
+
+    .table-wrap tbody td[data-label="Thao tác"]::before,
+
+    .table-container tbody td[data-label="Thao tác"]::before,
+
+    .table-responsive tbody td[data-label="Thao tác"]::before {
+        display: none !important;
+
+        content: none !important;
+    }
+
+
+    /* =====================================================
+       ACTION BUTTON
+
+       2 nút / hàng
+    ===================================================== */
+
+    .action-wrap,
+    .table-actions,
+    .action-buttons {
+        width: 100% !important;
+
+        display: grid !important;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 7px;
+
+        align-items: stretch;
+
+        justify-content: stretch;
+    }
+
+
+    /* Button trong action */
+
+    .action-wrap .btn,
+    .action-wrap .btn-small,
+
+    .table-actions .btn,
+    .table-actions .btn-small,
+
+    .action-buttons .btn,
+    .action-buttons .btn-small {
+        width: 100% !important;
+
+        min-width: 0 !important;
+        min-height: 34px;
+
+        margin: 0 !important;
+
+        padding: 6px 7px;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        font-size: 10px;
+
+        line-height: 1.25;
+
+        white-space: normal;
+
+        text-align: center;
+    }
+
+
+    /* Nếu chỉ có duy nhất 1 nút */
+
+    .action-wrap> :only-child,
+    .table-actions> :only-child,
+    .action-buttons> :only-child {
+        grid-column: 1 / -1;
+    }
+
+
+    /* =====================================================
+       EMPTY / LOADING / ERROR
+
+       Ví dụ:
+       <td colspan="7">
+           Không có dữ liệu
+       </td>
+    ===================================================== */
+
+    .table-wrap tbody tr:has(td[colspan]),
+    .table-container tbody tr:has(td[colspan]),
+    .table-responsive tbody tr:has(td[colspan]) {
+        padding: 0;
+
+        overflow: hidden;
+    }
+
+
+    .table-wrap tbody td[colspan],
+    .table-container tbody td[colspan],
+    .table-responsive tbody td[colspan] {
+        display: block !important;
+
+        width: 100% !important;
+        max-width: 100% !important;
+
+        min-height: 80px;
+
+        padding: 24px 12px !important;
+
+        border: none !important;
+
+        color: #64748b;
+
+        font-size: 12px;
+
+        text-align: center !important;
+    }
+
+
+    .table-wrap tbody td[colspan]::before,
+    .table-container tbody td[colspan]::before,
+    .table-responsive tbody td[colspan]::before {
+        display: none !important;
+
+        content: none !important;
+    }
+}
+
+
+/* =========================================================
+   MOBILE NHỎ
+   <= 480PX
+========================================================= */
+
+@media (max-width: 480px) {
+
+    /* Khoảng cách giữa các card */
+
+    .table-wrap tbody,
+    .table-container tbody,
+    .table-responsive tbody {
+        gap: 10px;
+    }
+
+
+    /* Card */
+
+    .table-wrap tbody tr,
+    .table-container tbody tr,
+    .table-responsive tbody tr {
+        padding: 10px;
+
+        border-radius: 9px;
+    }
+
+
+    /* Cell */
+
+    .table-wrap tbody td,
+    .table-container tbody td,
+    .table-responsive tbody td {
+        grid-template-columns:
+            92px minmax(0, 1fr);
+
+        column-gap: 8px;
+
+        min-height: 36px;
+
+        padding: 7px 0 !important;
+
+        font-size: 11px;
+    }
+
+
+    /* Label */
+
+    .table-wrap tbody td::before,
+    .table-container tbody td::before,
+    .table-responsive tbody td::before {
+        font-size: 10px;
+    }
+
+
+    /* Người được tiêm */
+
+    .table-wrap tbody td[data-label="Người được tiêm"],
+    .table-container tbody td[data-label="Người được tiêm"],
+    .table-responsive tbody td[data-label="Người được tiêm"] {
+        padding-bottom: 9px !important;
+
+        font-size: 13px;
+    }
+
+
+    /* Badge */
+
+    .status-badge,
+    .payment-badge,
+    .method-badge,
+    .badge {
+        min-height: 23px;
+
+        padding: 4px 7px;
+
+        font-size: 9px;
+    }
+
+
+    /* Action */
+
+    .action-wrap,
+    .table-actions,
+    .action-buttons {
+        gap: 6px;
+    }
+
+
+    /* Action button */
+
+    .action-wrap .btn,
+    .action-wrap .btn-small,
+
+    .table-actions .btn,
+    .table-actions .btn-small,
+
+    .action-buttons .btn,
+    .action-buttons .btn-small {
+        min-height: 32px;
+
+        padding: 5px 6px;
+
+        font-size: 10px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE RẤT NHỎ
+   <= 360PX
+========================================================= */
+
+@media (max-width: 360px) {
+
+    /* Thu nhỏ cột label */
+
+    .table-wrap tbody td,
+    .table-container tbody td,
+    .table-responsive tbody td {
+        grid-template-columns:
+            82px minmax(0, 1fr);
+
+        column-gap: 7px;
+    }
+
+
+    /*
+       Điện thoại quá nhỏ:
+       button chuyển thành 1 nút / hàng
+    */
+
+    .action-wrap,
+    .table-actions,
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+}

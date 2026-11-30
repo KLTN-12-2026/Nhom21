@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Nhắc lịch tiêm</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/mobile.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: transparent;
+      color: #1f2937;
+    }
+
+    .page {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .page-header {
+      margin-bottom: 14px;
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      color: #0277bd;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .page-subtitle {
+      margin: 0;
+      color: #607d8b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px 16px;
+      align-items: end;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #01579b;
+    }
+
+    .filter-group input,
+    .filter-group select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus {
+      border-color: #0288d1;
+      box-shadow: 0 0 0 2px rgba(2, 136, 209, 0.12);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #0288d1;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0277bd;
+    }
+
+    #reminderBody .btn-success {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      height: 36px;
+      min-height: 36px;
+      padding: 7px 13px;
+
+      background: #ffffff;
+      color: #0288d1;
+      border: 1px solid #0288d1;
+      border-radius: 8px;
+
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    #reminderBody .btn-success:hover:not(:disabled) {
+      background: #e1f5fe;
+    }
+
+    .btn-disabled {
+      background: #eceff1;
+      color: #90a4ae;
+      border: 1px solid #cfd8dc;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: not-allowed;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1150px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: #0288d1;
+      color: #fff;
+      padding: 10px 8px;
+      border: 1px solid #dbeafe;
+      text-align: center;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 9px 8px;
+      border: 1px solid #dbeafe;
+      background: #fff;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #f8fbff;
+    }
+
+    tbody tr:hover td {
+      background: #eef7ff;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+
+    /* =====================================
+   VAX AI - TRẠNG THÁI NHẮC LỊCH TIÊM
+   PASTEL ĐỒNG BỘ
+   ===================================== */
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+
+      min-height: 30px;
+      padding: 6px 10px;
+
+      border-radius: 8px;
+      border: none;
+
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    /* Được duyệt - xanh lá pastel */
+    .st-approved {
+      background: #ECFDF3;
+      color: #15803D;
+    }
+
+    /* Chưa gửi / Đang chờ - vàng pastel */
+    .st-pending {
+      background: #FFFBEB;
+      color: #92400E;
+    }
+
+    /* Đã gửi - xanh dương pastel */
+    .st-sent {
+      background: #EFF6FF;
+      color: #1D4ED8;
+    }
+
+    /* Gửi lỗi - đỏ pastel */
+    .st-failed {
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+
+    /* Không xác định - xám pastel */
+    .st-none {
+      background: #F1F5F9;
+      color: #475569;
+    }
+
+
+    .empty-row {
+      text-align: center;
+      color: #607d8b;
+      padding: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .page-title {
+        font-size: 22px;
+      }
+    }
+
+
+    /* ==========================================
+   VAX AI - NHẮC LỊCH TIÊM MOBILE
+   Giữ nguyên giao diện desktop
+========================================== */
+
+    @media (max-width: 700px) {
+
+      /* KHUNG CHUNG */
+      .page {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .page .card {
+        width: 100%;
+        min-width: 0;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+      }
+
+      /* BỘ LỌC - 2 CỘT */
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 8px;
+        align-items: end;
+      }
+
+      .filters .filter-group {
+        min-width: 0;
+        gap: 4px;
+      }
+
+      .filters .filter-group label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #0077bd;
+      }
+
+      .filters .filter-group select,
+      .filters .filter-group input[type="date"] {
+        width: 100%;
+        min-width: 0;
+        height: 38px;
+        min-height: 38px;
+        padding: 0 6px;
+        border-radius: 8px;
+        font-size: 12px;
+        box-sizing: border-box;
+      }
+
+      /* Nút Tải lại chiếm cả hàng */
+      .filters #btnReload {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 38px;
+        min-height: 38px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .filters #btnReload .material-symbols-rounded {
+        font-size: 17px;
+      }
+
+      /* BẢNG CHUYỂN THÀNH CÁC THẺ */
+      .page .card .table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow: visible !important;
+        border: none;
+        background: transparent;
+      }
+
+      .page .card .table-wrap>table,
+      .page .card .table-wrap>table>tbody {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      .page .card .table-wrap>table>thead {
+        display: none !important;
+      }
+
+      #reminderBody {
+        display: flex !important;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+      }
+
+      /* Mỗi lịch là một thẻ */
+      #reminderBody>tr {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 10px;
+        border: 1px solid #dbeafe;
+        border-radius: 10px;
+        background: #fff;
+        box-sizing: border-box;
+      }
+
+      /* Thông tin trong thẻ */
+      #reminderBody>tr>td:not([colspan]) {
+        display: grid !important;
+        grid-template-columns: 78px minmax(0, 1fr);
+        align-items: start;
+        gap: 8px;
+
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 7px 2px !important;
+
+        border: none !important;
+        border-bottom: 1px solid #eef2f7 !important;
+        background: transparent !important;
+
+        font-size: 12px;
+        line-height: 1.45;
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+      }
+
+      /* KHÔI PHỤC NHÃN THÔNG TIN TRÊN MOBILE */
+
+      #reminderBody>tr>td:nth-child(3)::before {
+        content: "Email";
+      }
+
+      #reminderBody>tr>td:nth-child(4)::before {
+        content: "Vaccine";
+      }
+
+      #reminderBody>tr>td:nth-child(5)::before {
+        content: "Ngày tiêm";
+      }
+
+      #reminderBody>tr>td:nth-child(6)::before {
+        content: "Giờ tiêm";
+      }
+
+      #reminderBody>tr>td:nth-child(7)::before {
+        content: "Trạng thái";
+      }
+
+      #reminderBody>tr>td:nth-child(8)::before {
+        content: "Chi tiết gửi";
+      }
+
+      /* Nhãn bên trái */
+      #reminderBody>tr>td:not([colspan])::before {
+        display: block;
+        flex: none;
+        width: auto;
+        font-size: 10px;
+        font-weight: 600;
+        color: #64748b;
+        text-align: left;
+      }
+
+      /* Ẩn STT */
+      #reminderBody>tr>td:nth-child(1):not([colspan]) {
+        display: none !important;
+      }
+
+      /* Họ tên nổi bật */
+      #reminderBody>tr>td:nth-child(2) {
+        display: block !important;
+        padding: 8px 10px !important;
+        margin-bottom: 4px;
+        background: #f0f9ff !important;
+        color: #0277bd;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 8px;
+      }
+
+      #reminderBody>tr>td:nth-child(2)::before {
+        display: none !important;
+      }
+
+      /* Email không bị cắt */
+      #reminderBody>tr>td:nth-child(3) {
+        overflow-wrap: anywhere !important;
+        word-break: break-word;
+      }
+
+      /* Trạng thái pastel */
+      #reminderBody .status-badge {
+        width: fit-content;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 25px;
+        padding: 4px 8px;
+        font-size: 11px;
+        white-space: normal;
+      }
+
+      /* Hành động nằm cuối thẻ */
+      #reminderBody>tr>td:nth-child(9) {
+        display: block !important;
+        padding: 8px 0 0 !important;
+        border-bottom: none !important;
+      }
+
+      #reminderBody>tr>td:nth-child(9)::before {
+        display: none !important;
+      }
+
+      #reminderBody>tr>td:nth-child(9) .btn,
+      #reminderBody>tr>td:nth-child(9) button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 100% !important;
+        min-width: 0;
+        height: 35px;
+        min-height: 35px;
+        padding: 0 10px;
+
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 8px;
+        white-space: normal;
+      }
+
+      /* Trạng thái không có dữ liệu */
+      #reminderBody>tr:has(td[colspan]) {
+        display: block !important;
+      }
+
+      #reminderBody>tr>td[colspan] {
+        display: block !important;
+        width: 100% !important;
+        padding: 16px !important;
+        text-align: center !important;
+        border-bottom: none !important;
+      }
+
+      #reminderBody>tr>td[colspan]::before {
+        display: none !important;
+      }
+    }
+
+    /* NHẮC LỊCH TIÊM - ĐỒNG BỘ DESKTOP 35PX */
+    @media (min-width: 901px) {
+
+      /* Bộ lọc trạng thái và ngày tiêm */
+      .filters .filter-group select,
+      .filters .filter-group input[type="date"] {
+        width: 100%;
+        height: 35px;
+        min-height: 35px;
+        padding: 0 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        box-sizing: border-box;
+      }
+
+      /* Nút Tải lại */
+      #btnReload {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        height: 35px;
+        min-height: 35px;
+        padding: 0 12px;
+
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      /* Icon Tải lại */
+      #btnReload .material-symbols-rounded {
+        font-size: 18px;
+        line-height: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="page-header">
+    </div>
+
+    <div class="card">
+      <div class="filters">
+
+        <!-- TRẠNG THÁI NHẮC -->
+        <div class="filter-group">
+          <label for="filterSmsStatus">Trạng thái nhắc</label>
+
+          <select id="filterSmsStatus">
+            <option value="ALL" selected>Tất cả</option>
+            <option value="CHUA_GUI">Chưa gửi</option>
+            <option value="DA_GUI">Đã gửi</option>
+            <option value="GUI_LOI">Gửi lỗi</option>
+          </select>
+        </div>
+
+        <!-- NGÀY TIÊM -->
+        <div class="filter-group">
+          <label for="filterDate">Ngày tiêm</label>
+
+          <input type="date" id="filterDate" />
+        </div>
+
+        <!-- TẢI LẠI -->
+        <button class="btn btn-primary" id="btnReload" type="button">
+          <span class="material-symbols-rounded">refresh</span>
+          <span>Tải lại</span>
+        </button>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:70px;">STT</th>
+              <th style="width:170px;">Họ tên</th>
+              <th style="width:220px;">Email</th>
+              <th style="width:170px;">Vaccine</th>
+              <th style="width:120px;">Ngày tiêm</th>
+              <th style="width:90px;">Giờ</th>
+              <th>Trạng thái</th>
+              <th>Chi tiết gửi</th>
+              <th style="width:130px;">Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="reminderBody">
+            <tr>
+              <td colspan="9" class="empty-row">Đang tải dữ liệu...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script src="../../js/common/jwt-handler.js"></script>
+  <script src="../../js/nhan-vien-y-te/nhaclichtiem.js"></script>
+</body>
+
+</html>
