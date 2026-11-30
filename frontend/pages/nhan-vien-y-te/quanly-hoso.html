@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Quản lý hồ sơ tiêm chủng</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/mobile.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 18px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f6fbff;
+      color: #263238;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    .page-header {
+      margin-bottom: 16px;
+    }
+
+    .page-header h2 {
+      margin: 0 0 5px;
+      color: #0277bd;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .page-header p {
+      margin: 0;
+      color: #607d8b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* =========================
+       SEARCH
+    ========================= */
+
+    .search-card {
+      background: #ffffff;
+      border: 1px solid #d9e6ee;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(2, 119, 189, 0.06);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+
+    .search-row input {
+      flex: 1;
+      min-width: 0;
+      height: 35px;
+      padding: 0 10px;
+      border: 1px solid #b0bec5;
+      border-radius: 8px;
+      background: #ffffff;
+      outline: none;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+
+    .search-row input:focus {
+      border-color: #0288d1;
+      box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.12);
+    }
+
+
+    .btn-primary {
+      height: 35px;
+      min-height: 35px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 8px;
+      background: #0288d1;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: #0277bd;
+    }
+
+    .btn-secondary {
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 1px solid #b0bec5;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #37474f;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #f5f7f8;
+    }
+
+    /* =========================
+       CONTENT CARD
+    ========================= */
+
+    .content-card {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #d9e6ee;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(2, 119, 189, 0.06);
+      overflow: hidden;
+    }
+
+    .content-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid #e2edf3;
+    }
+
+    .content-title {
+      margin: 0;
+      color: #01579b;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .result-count {
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #e8f4fd;
+      color: #0277bd;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* =========================
+       EMPTY STATE
+    ========================= */
+
+    .empty-state {
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .empty-state-inner {
+      max-width: 500px;
+    }
+
+    .empty-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #e8f4fd;
+      font-size: 28px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      color: #01579b;
+      font-size: 18px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: #78909c;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .empty-state .btn-secondary {
+      margin-top: 16px;
+    }
+
+    /* =========================
+       SEARCH RESULTS
+    ========================= */
+
+    #search-result-view {
+      display: none;
+    }
+
+    .citizen-list {
+      padding: 4px 18px 12px;
+    }
+
+    .citizen-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 4px;
+      border-bottom: 1px solid #e6eef3;
+    }
+
+    .citizen-item:last-child {
+      border-bottom: none;
+    }
+
+    .citizen-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .citizen-name {
+      margin: 0 0 6px;
+      color: #263238;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .citizen-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+      color: #546e7a;
+      font-size: 13px;
+    }
+
+    .meta-dot {
+      color: #b0bec5;
+    }
+
+    .citizen-address {
+      margin: 0;
+      color: #78909c;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .btn-view-profile {
+      padding: 8px 14px;
+      border: 1px solid #0288d1;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #0277bd;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-view-profile:hover {
+      background: #0288d1;
+      color: #ffffff;
+    }
+
+    /* =========================
+       PROFILE VIEW
+    ========================= */
+
+    #profile-view {
+      display: none;
+    }
+
+    .back-row {
+      margin-bottom: 12px;
+    }
+
+    .btn-back {
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #0277bd;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-back:hover {
+      text-decoration: underline;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      border-bottom: 1px solid #e2edf3;
+    }
+
+    .profile-name {
+      margin: 0 0 7px;
+      color: #01579b;
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .profile-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      color: #546e7a;
+      font-size: 13px;
+    }
+
+    .profile-address {
+      margin: 0;
+      color: #78909c;
+      font-size: 13px;
+    }
+
+    /* =========================
+       VACCINATION HISTORY
+    ========================= */
+
+    .history-section {
+      padding: 18px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .history-title {
+      margin: 0;
+      color: #01579b;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .history-count {
+      color: #607d8b;
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #dbe5ec;
+      border-radius: 11px;
+      background: #ffffff;
+    }
+
+    #tblDoses {
+      width: 100%;
+      min-width: 900px;
+      border-collapse: collapse;
+      table-layout: auto;
+      font-size: 13px;
+    }
+
+    #tblDoses thead {
+      background: #e8f4fd;
+    }
+
+    #tblDoses th,
+    #tblDoses td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #e2e8ec;
+      text-align: left;
+      vertical-align: middle;
+      line-height: 1.4;
+    }
+
+    #tblDoses th {
+      color: #01579b;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    #tblDoses tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    #tblDoses tbody tr:hover {
+      background: #f7fbfe;
+    }
+
+    #tblDoses th:nth-child(1),
+    #tblDoses td:nth-child(1) {
+      width: 55px;
+      text-align: center;
+    }
+
+    #tblDoses th:nth-child(4),
+    #tblDoses td:nth-child(4) {
+      width: 80px;
+      text-align: center;
+    }
+
+    #tblDoses th:nth-child(5),
+    #tblDoses td:nth-child(5) {
+      width: 120px;
+      text-align: center;
+    }
+
+    #tblDoses th:last-child,
+    #tblDoses td:last-child {
+      width: 110px;
+      text-align: center;
+    }
+
+    .btn-detail {
+      padding: 7px 11px;
+      border: 1px solid #0288d1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0277bd;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-detail:hover {
+      background: #0288d1;
+      color: #ffffff;
+    }
+
+    .no-history {
+      padding: 42px 20px;
+      text-align: center;
+      color: #78909c;
+      font-size: 14px;
+    }
+
+    /* =========================
+       DETAIL MODAL
+    ========================= */
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(38, 50, 56, 0.48);
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: calc(100vh - 40px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid #e2e8ec;
+    }
+
+    .modal-title {
+      margin: 0;
+      color: #01579b;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #607d8b;
+      font-size: 23px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: #f1f5f7;
+    }
+
+    .modal-body {
+      padding: 18px 22px 18px 18px;
+      overflow-y: auto;
+      max-height: calc(100vh - 180px);
+      scrollbar-gutter: stable;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 0;
+      width: 100%;
+      border: 1px solid #e0e8ed;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .detail-label,
+    .detail-value {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e7edf1;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .detail-label {
+      background: #f7fbfe;
+      color: #455a64;
+      font-weight: 600;
+    }
+
+    .detail-value {
+      color: #263238;
+      word-break: break-word;
+    }
+
+    .detail-grid>div:nth-last-child(-n + 2) {
+      border-bottom: none;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 13px 18px;
+      border-top: 1px solid #e2e8ec;
+    }
+
+    /* =========================
+       RESPONSIVE CƠ BẢN
+       Mobile chi tiết sẽ làm sau
+    ========================= */
+
+    @media (max-width: 800px) {
+      body {
+        padding: 14px;
+
+        .search-row input {
+          height: 40px;
+        }
+
+        .search-row .btn-primary {
+          width: 100%;
+          height: 40px;
+          min-height: 40px;
+        }
+
+      }
+
+      .search-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-row .btn-primary {
+        width: 100%;
+      }
+
+      .citizen-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .btn-view-profile {
+        width: 100%;
+      }
+
+      .profile-header {
+        flex-direction: column;
+      }
+    }
+
+    /* ==========================================
+   THÔNG TIN KHÁM SÀNG LỌC - NHÂN VIÊN Y TẾ
+========================================== */
+
+    .screening-section {
+      margin-top: 16px;
+    }
+
+    .screening-title {
+      margin: 0 0 10px;
+      color: #01579b;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .screening-section .detail-grid {
+      grid-template-columns: 160px minmax(0, 1fr);
+    }
+
+    .screening-section .detail-label,
+    .screening-section .detail-value {
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 9px 12px;
+    }
+
+    .screening-message {
+      padding: 12px;
+      border: 1px solid #e0e8ed;
+      border-radius: 8px;
+      color: #607d8b;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+      .screening-section .detail-grid {
+        grid-template-columns: 120px minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page">
+    <!-- =========================
+         TÌM KIẾM KHÁCH HÀNG
+    ========================== -->
+    <div class="search-card">
+      <div class="search-row">
+        <input type="text" id="txtSearchCitizen" placeholder="Nhập tên, số điện thoại hoặc tài khoản khách hàng..."
+          autocomplete="off" />
+
+        <button id="btnSearchCitizen" class="btn-primary" type="button">
+          Tìm kiếm
+        </button>
+      </div>
+    </div>
+
+
+    <!-- =========================
+         TRẠNG THÁI BAN ĐẦU
+    ========================== -->
+    <div id="initial-view" class="content-card">
+
+      <div class="empty-state">
+        <div class="empty-state-inner">
+
+          <div class="empty-icon">🔎</div>
+
+          <h3>Tra cứu hồ sơ tiêm chủng</h3>
+
+          <p>
+            Nhập tên, số điện thoại hoặc tài khoản khách hàng
+            để xem lịch sử các mũi đã tiêm.
+          </p>
+
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- =========================
+         KHÔNG TÌM THẤY
+    ========================== -->
+    <div id="no-result-view" class="content-card" style="display: none;">
+
+      <div class="empty-state">
+        <div class="empty-state-inner">
+
+          <div class="empty-icon">🔍</div>
+
+          <h3>Không tìm thấy khách hàng</h3>
+
+          <p id="noResultText">
+            Không có khách hàng phù hợp với từ khóa tìm kiếm.
+          </p>
+
+          <button id="btnClearSearch" class="btn-secondary" type="button">
+            Xóa tìm kiếm
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- =========================
+         KẾT QUẢ TÌM KIẾM
+    ========================== -->
+    <div id="search-result-view" class="content-card">
+
+      <div class="content-header">
+
+        <h3 class="content-title">
+          Kết quả tìm kiếm
+        </h3>
+
+        <span id="searchResultCount" class="result-count">
+          0 kết quả
+        </span>
+
+      </div>
+      <div id="citizenList" class="citizen-list">
+      </div>
+
+    </div>
+
+
+    <!-- =========================
+         HỒ SƠ TIÊM CHỦNG
+    ========================== -->
+    <div id="profile-view">
+
+      <div class="back-row">
+        <button id="btnBackToResults" class="btn-back" type="button">
+          ← Quay lại kết quả tìm kiếm
+        </button>
+      </div>
+
+
+      <div class="content-card">
+
+        <!-- THÔNG TIN KHÁCH HÀNG -->
+        <div class="profile-header">
+
+          <div>
+
+            <h3 id="profileName" class="profile-name">
+              Khách hàng
+            </h3>
+
+            <div class="profile-meta">
+
+              <span id="profileUsername">
+                --
+              </span>
+
+              <span class="meta-dot">•</span>
+
+              <span id="profilePhone">
+                --
+              </span>
+
+            </div>
+
+            <p id="profileAddress" class="profile-address">
+              --
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- LỊCH SỬ TIÊM -->
+        <div class="history-section">
+
+          <div class="history-header">
+
+            <h3 class="history-title">
+              Lịch sử tiêm chủng
+            </h3>
+
+            <span id="historyCount" class="history-count">
+              Tổng: 0 mũi
+            </span>
+
+          </div>
+
+
+          <div id="historyTableWrap" class="table-wrap">
+
+            <table id="tblDoses">
+
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Người được tiêm</th>
+                  <th>Vaccine</th>
+                  <th>Mũi số</th>
+                  <th>Ngày tiêm</th>
+                  <th>Cơ sở</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <!-- JS render lịch sử tiêm -->
+              </tbody>
+
+            </table>
+
+          </div>
+
+
+          <!-- Không có lịch sử -->
+          <div id="noHistory" class="no-history" style="display: none;">
+            Khách hàng chưa có mũi tiêm nào
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================
+       MODAL CHI TIẾT MŨI TIÊM
+  ========================== -->
+  <div id="doseDetailModal" class="modal-overlay" aria-hidden="true">
+
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="doseDetailTitle">
+
+      <div class="modal-header">
+
+        <h3 id="doseDetailTitle" class="modal-title">
+          Chi tiết mũi tiêm
+        </h3>
+
+        <button id="btnCloseDoseDetail" class="modal-close" type="button" aria-label="Đóng">
+          ×
+        </button>
+
+      </div>
+
+
+      <div class="modal-body">
+
+        <div class="detail-grid">
+
+          <div class="detail-label">
+            Người được tiêm
+          </div>
+          <div id="detailHoTen" class="detail-value">
+            --
+          </div>
+
+
+          <div class="detail-label">
+            Mối quan hệ
+          </div>
+          <div id="detailMoiQuanHe" class="detail-value">
+            --
+          </div>
+
+
+          <div class="detail-label">
+            Ngày sinh
+          </div>
+          <div id="detailNgaySinh" class="detail-value">
+            --
+          </div>
+
+
+          <div class="detail-label">
+            Giới tính
+          </div>
+          <div id="detailGioiTinh" class="detail-value">
+            --
+          </div>
+
+
+          <div class="detail-label">
+            Số điện thoại
+          </div>
+          <div id="detailSoDienThoai" class="detail-value">
+            --
+          </div>
+
+
+          <div class="detail-label">
+            Vaccine
+          </div>
+          <div id="detailVaccine" class="detail-value">
+            --
+          </div>
+
+
+          <div class="detail-label">
+            Mũi số
+          </div>
+          <div id="detailMuiSo" class="detail-value">
+            --
+          </div>
+
+
+          <div class="detail-label">
+            Ngày tiêm
+          </div>
+          <div id="detailNgayTiem" class="detail-value">
+            --
+          </div>
+
+
+          <div class="detail-label">
+            Cơ sở tiêm
+          </div>
+          <div id="detailCoSo" class="detail-value">
+            --
+          </div>
+
+
+
+          <div class="detail-label">
+            Ghi chú
+          </div>
+          <div id="detailGhiChu" class="detail-value">
+            --
+          </div>
+
+        </div>
+        <!-- KẾT THÚC detail-grid -->
+
+        <!-- THÔNG TIN KHÁM SÀNG LỌC -->
+        <section class="screening-section">
+          <h4 class="screening-title">
+            Thông tin khám sàng lọc
+          </h4>
+
+          <div id="screeningLoading" class="screening-message">
+            Đang tải thông tin khám sàng lọc...
+          </div>
+
+          <div id="screeningContent" class="detail-grid" style="display:none;">
+
+            <div class="detail-label">Kết quả khám</div>
+            <div id="screeningKetQua" class="detail-value">--</div>
+
+            <div class="detail-label">Bác sĩ khám</div>
+            <div id="screeningBacSi" class="detail-value">--</div>
+
+            <div class="detail-label">Thời gian khám</div>
+            <div id="screeningThoiGian" class="detail-value">--</div>
+
+            <div class="detail-label">Ghi chú khám</div>
+            <div id="screeningGhiChu" class="detail-value">--</div>
+
+          </div>
+        </section>
+
+      </div>
+      <!-- KẾT THÚC modal-body -->
+
+      <div class="modal-footer">
+        <button id="btnCloseDoseDetailFooter" class="btn-secondary" type="button">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+  <script src="../../js/common/jwt-handler.js"></script>
+  <script src="../../js/nhan-vien-y-te/quanly-hoso.js"></script>
+
+</body>
+
+</html>
