@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Lịch sử tiêm</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/mobile.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body,
+        input,
+        select,
+        button {
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            color: #1f2937;
+        }
+
+        .page {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .page-header {
+            margin-bottom: 18px;
+        }
+
+        .page-title {
+            margin: 0;
+            color: #0277bd;
+            font-size: 30px;
+            font-weight: 700;
+        }
+
+        /* =========================
+           CARD
+        ========================= */
+
+        .card {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        /* =========================
+           BỘ LỌC
+        ========================= */
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .filter-group label {
+            color: #0077bd;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+
+            background: #ffffff;
+            color: #1f2937;
+
+            font-size: 13px;
+            outline: none;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: #0288d1;
+            box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.12);
+        }
+
+        /* =========================
+           TABLE
+        ========================= */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+
+            border: 1px solid #dbe5ee;
+            border-radius: 12px;
+
+            background: #ffffff;
+        }
+
+        .table-wrapper table {
+            width: 100%;
+            min-width: 1050px;
+
+            border-collapse: collapse;
+            background: #ffffff;
+
+            font-size: 13px;
+        }
+
+        .table-wrapper thead {
+            background: #0288d1;
+        }
+
+        .table-wrapper th {
+            padding: 12px 9px;
+
+            background: #0288d1;
+            color: #ffffff;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            text-align: center;
+            white-space: nowrap;
+
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .table-wrapper td {
+            padding: 11px 9px;
+
+            border-bottom: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+
+            color: #334155;
+            font-size: 13px;
+
+            vertical-align: middle;
+            background: #ffffff;
+        }
+
+        .table-wrapper th:last-child,
+        .table-wrapper td:last-child {
+            border-right: none;
+        }
+
+        .table-wrapper tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-wrapper tbody tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        .table-wrapper tbody tr:hover td {
+            background: #f0f9ff;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* =========================
+           BADGE TRẠNG THÁI
+        ========================= */
+
+        /* Trạng thái Lịch sử tiêm - đồng bộ VAX AI */
+        .badge,
+        .history-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 30px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: none;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+
+        .badge-success,
+        .history-status-completed {
+            background: #ECFDF3;
+            color: #15803D;
+        }
+
+        .history-status .material-symbols-rounded {
+            font-size: 17px;
+            line-height: 1;
+        }
+
+
+        /* =========================================
+   VAX AI - NÚT CHI TIẾT LỊCH SỬ TIÊM
+   Đồng bộ mẫu Quản lý vaccine Admin
+   ========================================= */
+
+        #historyTableBody .btn-detail {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            width: auto;
+            height: 36px;
+            min-height: 36px;
+
+            padding: 7px 13px;
+
+            background: #ffffff;
+            color: #0288d1;
+
+            border: 1px solid #0288d1;
+            border-radius: 8px;
+
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+
+            white-space: nowrap;
+            box-sizing: border-box;
+            cursor: pointer;
+
+            transition: background-color 0.2s ease;
+        }
+
+        #historyTableBody .btn-detail:hover {
+            background: #e1f5fe;
+        }
+
+
+        /* =========================
+           EMPTY
+        ========================= */
+
+        .empty-row {
+            padding: 32px 20px !important;
+
+            color: #64748b;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        /* =========================
+           MODAL CHI TIẾT
+        ========================= */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+
+            display: none;
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        /* =========================
+           KHUNG MODAL
+        ========================= */
+
+        .modal-box {
+            width: 100%;
+            max-width: 720px;
+            max-height: 90vh;
+
+            display: flex;
+            flex-direction: column;
+
+            background: #ffffff;
+            border-radius: 18px;
+            overflow: hidden;
+
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+        }
+
+        /* =========================
+           HEADER MODAL
+        ========================= */
+
+        .modal-header {
+            flex-shrink: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 18px 24px;
+
+            border-bottom: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+
+        .modal-title {
+            margin: 0;
+
+            color: #0277bd;
+
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 38px;
+            height: 38px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 0;
+
+            border: none;
+            border-radius: 10px;
+
+            background: #f8fafc;
+            color: #64748b;
+
+            font-size: 27px;
+            line-height: 1;
+
+            cursor: pointer;
+
+            transition:
+                background 0.2s ease,
+                color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        /* =========================
+           BODY MODAL
+        ========================= */
+
+        .modal-body {
+            flex: 1;
+            min-height: 0;
+
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .modal-body::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        .modal-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* =========================
+           DANH SÁCH CHI TIẾT
+        ========================= */
+
+        .detail-list {
+            width: 100%;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 180px minmax(0, 1fr);
+
+            column-gap: 26px;
+            min-height: 52px;
+
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-row:first-child {
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .detail-label {
+            display: flex;
+            align-items: center;
+
+            padding: 13px 0;
+
+            color: #334155;
+
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .detail-value {
+            display: flex;
+            align-items: center;
+
+            min-width: 0;
+            padding: 13px 0;
+
+            color: #111827;
+
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.5;
+
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        /* =========================
+           GHI CHÚ
+        ========================= */
+
+        .detail-row.note-row {
+            align-items: start;
+        }
+
+        .detail-row.note-row .detail-label,
+        .detail-row.note-row .detail-value {
+            align-items: flex-start;
+        }
+
+        .detail-row.note-row .detail-value {
+            white-space: pre-wrap;
+        }
+
+        /* =========================
+           FOOTER MODAL
+        ========================= */
+
+        .modal-footer {
+            flex-shrink: 0;
+
+            display: flex;
+            justify-content: flex-end;
+
+            padding: 15px 24px;
+
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+        }
+
+
+
+        /* NÚT ĐÓNG MODAL - ĐỒNG BỘ VAX AI */
+        .btn-close-modal {
+            min-width: 70px;
+            width: auto;
+            height: 36px;
+            padding: 7px 13px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-close-modal:hover {
+            background: #e2e8f0;
+        }
+
+        .history-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+
+            min-height: 30px;
+            padding: 6px 10px;
+
+            border-radius: 8px;
+            border: none;
+
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+
+        .history-status .material-symbols-rounded {
+            font-size: 17px;
+            line-height: 1;
+        }
+
+        .history-status-completed {
+            background: #ECFDF3;
+            color: #15803D;
+        }
+
+        /* =========================================
+   VAX AI - MOBILE LỊCH SỬ TIÊM
+   Chuyển bảng ngang thành card dọc
+   ========================================= */
+
+        @media (max-width: 600px) {
+
+            .table-wrapper {
+                width: 100%;
+                overflow-x: hidden;
+                border: none;
+                background: transparent;
+            }
+
+            .table-wrapper table {
+                display: block;
+                width: 100%;
+                min-width: 0;
+                border: none;
+                background: transparent;
+            }
+
+            .table-wrapper thead {
+                display: none;
+            }
+
+            #historyTableBody {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                width: 100%;
+            }
+
+            /* Mỗi lần tiêm là một card */
+            #historyTableBody tr {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+                min-width: 0;
+                border: 1px solid #dbeafe;
+                border-radius: 12px;
+                background: #ffffff;
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            }
+
+            #historyTableBody td {
+                display: block;
+                width: 100%;
+                min-width: 0;
+                padding: 12px;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+                background: transparent !important;
+                text-align: left !important;
+                font-size: 13px;
+                overflow-wrap: anywhere;
+            }
+
+            /* Nhãn từng thông tin */
+            #historyTableBody td::before {
+                display: block;
+                margin-bottom: 5px;
+                color: #64748b;
+                font-size: 11px;
+                font-weight: 600;
+                text-transform: uppercase;
+            }
+
+            /* Ẩn STT để card gọn */
+            #historyTableBody td:nth-child(1) {
+                display: none;
+            }
+
+            /* Người được tiêm */
+            #historyTableBody td:nth-child(2) {
+                grid-column: 1 / -1;
+                background: #f0f9ff !important;
+                color: #0369a1;
+                font-size: 15px;
+                font-weight: 700;
+                border-radius: 12px 12px 0 0;
+            }
+
+            #historyTableBody td:nth-child(2)::before {
+                content: "Người được tiêm";
+            }
+
+            /* Mối quan hệ */
+            #historyTableBody td:nth-child(3)::before {
+                content: "Mối quan hệ";
+            }
+
+            /* Vaccine */
+            #historyTableBody td:nth-child(4)::before {
+                content: "Vaccine";
+            }
+
+            /* Mũi số */
+            #historyTableBody td:nth-child(5)::before {
+                content: "Mũi số";
+            }
+
+            /* Ngày tiêm */
+            #historyTableBody td:nth-child(6)::before {
+                content: "Ngày tiêm";
+            }
+
+            /* Cơ sở */
+            #historyTableBody td:nth-child(7) {
+                grid-column: 1 / -1;
+            }
+
+            #historyTableBody td:nth-child(7)::before {
+                content: "Cơ sở tiêm";
+            }
+
+            /* Trạng thái */
+            #historyTableBody td:nth-child(8) {
+                grid-column: 1 / -1;
+            }
+
+            #historyTableBody td:nth-child(8)::before {
+                content: "Trạng thái";
+            }
+
+            /* Thao tác */
+            #historyTableBody td:nth-child(9) {
+                grid-column: 1 / -1;
+                border-bottom: none;
+                background: #f8fafc !important;
+                border-radius: 0 0 12px 12px;
+                text-align: right !important;
+            }
+
+            #historyTableBody td:nth-child(9)::before {
+                content: "Thao tác";
+                text-align: left;
+            }
+
+            /* Nút Chi tiết căn phải */
+            #historyTableBody .btn-detail {
+                display: inline-flex;
+                width: auto;
+                height: 36px;
+                min-height: 36px;
+            }
+
+            /* Không áp dụng bố cục card cho dòng thông báo trống */
+            #historyTableBody tr:has(td[colspan]) {
+                display: block;
+                border: none;
+                box-shadow: none;
+            }
+
+            #historyTableBody td[colspan] {
+                display: block;
+                width: 100%;
+                text-align: center !important;
+            }
+
+            #historyTableBody td[colspan]::before {
+                content: none;
+            }
+        }
+
+        /* =========================================
+   MOBILE - CĂN ĐỀU HAI BỘ LỌC LỊCH SỬ TIÊM
+   ========================================= */
+
+        @media (max-width: 600px) {
+
+            .filter-row {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                align-items: end;
+            }
+
+            .filter-group {
+                min-width: 0;
+            }
+
+            .filter-group label {
+                display: flex;
+                align-items: flex-end;
+                min-height: 36px;
+                font-size: 11px;
+                line-height: 1.3;
+            }
+
+            .filter-group select,
+            .filter-group input {
+                width: 100%;
+                height: 38px;
+                min-width: 0;
+                font-size: 11px;
+                padding: 0 8px;
+            }
+        }
+
+        /* LỊCH SỬ TIÊM - ĐỒNG BỘ BỘ LỌC DESKTOP 35PX */
+        @media (min-width: 901px) {
+
+            .filter-row .filter-group input,
+            .filter-row .filter-group select {
+                height: 35px;
+                min-height: 35px;
+                padding: 0 10px;
+                border-radius: 8px;
+                font-size: 13px;
+                box-sizing: border-box;
+            }
+        }
+
+        /* ======================================
+   KHÁCH HÀNG - THÔNG TIN KHÁM SÀNG LỌC
+====================================== */
+
+        .screening-section {
+            margin-top: 18px;
+        }
+
+        .screening-title {
+            margin: 0 0 10px;
+            color: #0277bd;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .screening-section .detail-row {
+            grid-template-columns: 180px minmax(0, 1fr);
+            column-gap: 26px;
+            min-height: 46px;
+        }
+
+        .screening-section .detail-label,
+        .screening-section .detail-value {
+            padding: 10px 0;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .screening-message {
+            padding: 12px 0;
+            color: #64748b;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        #screeningContent[hidden] {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .screening-section .detail-row {
+                grid-template-columns: 125px minmax(0, 1fr);
+                column-gap: 12px;
+            }
+
+            .screening-section .detail-label,
+            .screening-section .detail-value {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+
+        <div class="card">
+
+            <!-- =========================
+                 BỘ LỌC
+            ========================= -->
+
+            <div class="filter-row">
+
+                <div class="filter-group">
+                    <label for="filterPerson">
+                        Lọc theo người được tiêm
+                    </label>
+
+                    <select id="filterPerson">
+                        <option value="">
+                            Tất cả
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterDate">
+                        Lọc theo ngày tiêm
+                    </label>
+
+                    <input type="date" id="filterDate" />
+                </div>
+
+            </div>
+
+            <!-- =========================
+                 BẢNG LỊCH SỬ TIÊM
+            ========================= -->
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Người được tiêm</th>
+                            <th>Mối quan hệ</th>
+                            <th>Vaccine</th>
+                            <th>Mũi số</th>
+                            <th>Ngày tiêm</th>
+                            <th>Cơ sở</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyTableBody">
+                        <tr>
+                            <td colspan="9" class="empty-row">
+                                Đang tải lịch sử tiêm...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =========================
+         MODAL CHI TIẾT LẦN TIÊM
+    ========================= -->
+
+    <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+
+        <div class="modal-box">
+
+            <!-- HEADER -->
+
+            <div class="modal-header">
+
+                <h2 class="modal-title" id="detailModalTitle">
+                    Chi tiết lần tiêm
+                </h2>
+
+                <button type="button" class="modal-close" id="btnCloseDetailX" aria-label="Đóng">
+                    &times;
+                </button>
+
+            </div>
+
+            <!-- BODY -->
+
+            <div class="modal-body">
+
+                <div class="detail-list">
+
+                    <!-- HỌ TÊN -->
+
+                    <div class="detail-row">
+
+                        <div class="detail-label">
+                            Họ tên
+                        </div>
+
+                        <div class="detail-value" id="detailHoTen">
+                            —
+                        </div>
+
+                    </div>
+
+                    <!-- MỐI QUAN HỆ -->
+
+                    <div class="detail-row">
+
+                        <div class="detail-label">
+                            Mối quan hệ
+                        </div>
+
+                        <div class="detail-value" id="detailMoiQuanHe">
+                            —
+                        </div>
+
+                    </div>
+
+                    <!-- NGÀY SINH -->
+
+                    <div class="detail-row">
+
+                        <div class="detail-label">
+                            Ngày sinh
+                        </div>
+
+                        <div class="detail-value" id="detailNgaySinh">
+                            —
+                        </div>
+
+                    </div>
+
+                    <!-- GIỚI TÍNH -->
+
+                    <div class="detail-row">
+
+                        <div class="detail-label">
+                            Giới tính
+                        </div>
+
+                        <div class="detail-value" id="detailGioiTinh">
+                            —
+                        </div>
+
+                    </div>
+
+                    <!-- SỐ ĐIỆN THOẠI -->
+
+                    <div class="detail-row">
+
+                        <div class="detail-label">
+                            Số điện thoại
+                        </div>
+
+                        <div class="detail-value" id="detailSoDienThoai">
+                            —
+                        </div>
+
+                    </div>
+
+                    <!-- VACCINE -->
+
+                    <div class="detail-row">
+
+                        <div class="detail-label">
+                            Vaccine
+                        </div>
+
+                        <div class="detail-value" id="detailVaccine">
+                            —
+                        </div>
+
+                    </div>
+
+                    <!-- MŨI SỐ -->
+
+                    <div class="detail-row">
+
+                        <div class="detail-label">
+                            Mũi số
+                        </div>
+
+                        <div class="detail-value" id="detailMuiSo">
+                            —
+                        </div>
+
+                    </div>
+
+                    <!-- NGÀY TIÊM -->
+
+                    <div class="detail-row">
+
+                        <div class="detail-label">
+                            Ngày tiêm
+                        </div>
+
+                        <div class="detail-value" id="detailNgayTiem">
+                            —
+                        </div>
+
+                    </div>
+
+                    <!-- CƠ SỞ TIÊM -->
+
+                    <div class="detail-row">
+
+                        <div class="detail-label">
+                            Cơ sở tiêm
+                        </div>
+
+                        <div class="detail-value" id="detailCoSo">
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <!-- GHI CHÚ -->
+                    <div class="detail-row note-row">
+                        <div class="detail-label">
+                            Ghi chú
+                        </div>
+
+                        <div class="detail-value" id="detailGhiChu">
+                            —
+                        </div>
+                    </div>
+
+                </div>
+                <!-- KẾT THÚC detail-list -->
+
+                <!-- =====================================
+     THÔNG TIN KHÁM SÀNG LỌC
+===================================== -->
+                <section class="screening-section">
+
+                    <h3 class="screening-title">
+                        Thông tin khám sàng lọc
+                    </h3>
+
+                    <div id="screeningMessage" class="screening-message">
+                        Đang tải thông tin khám sàng lọc...
+                    </div>
+
+                    <div id="screeningContent" class="detail-list" hidden>
+
+                        <div class="detail-row">
+                            <div class="detail-label">
+                                Kết quả khám
+                            </div>
+                            <div class="detail-value" id="screeningKetQua">
+                                —
+                            </div>
+                        </div>
+
+                        <div class="detail-row">
+                            <div class="detail-label">
+                                Bác sĩ khám
+                            </div>
+                            <div class="detail-value" id="screeningBacSi">
+                                —
+                            </div>
+                        </div>
+
+                        <div class="detail-row">
+                            <div class="detail-label">
+                                Thời gian khám
+                            </div>
+                            <div class="detail-value" id="screeningThoiGian">
+                                —
+                            </div>
+                        </div>
+
+                        <div class="detail-row">
+                            <div class="detail-label">
+                                Ghi chú khám
+                            </div>
+                            <div class="detail-value" id="screeningGhiChu">
+                                —
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+            </div>
+            <!-- FOOTER -->
+            <div class="modal-footer">
+
+                <button type="button" class="btn-close-modal" id="btnCloseDetail">
+                    Đóng
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="../../js/common/jwt-handler.js"></script>
+    <script src="../../js/khach-hang/lichsu-tiemchung.js"></script>
+</body>
+
+</html>
