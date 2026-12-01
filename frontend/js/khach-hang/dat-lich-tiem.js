@@ -1,1370 +1,1210 @@
-<!DOCTYPE html>
-<html lang="vi">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lịch tiêm của bạn</title>
-
-  <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/mobile.css">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet">
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: transparent;
-      color: #1f2937;
-    }
-
-    .page {
-      width: 100%;
-      padding: 0;
-    }
-
-    /* CARD CHÍNH */
-    .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    /* BỘ LỌC */
-    .filter-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 16px;
-      align-items: end;
-      margin-bottom: 20px;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .filter-group label {
-      font-weight: 700;
-      color: #0077bd;
-      font-size: 13px;
-    }
-
-    .filter-group select,
-    .filter-group input {
-      width: 100%;
-      height: 42px;
-      padding: 0 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 13px;
-      color: #1f2937;
-      background: #ffffff;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .filter-group select:focus,
-    .filter-group input:focus {
-      border-color: #0288d1;
-      box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.12);
-    }
-
-    /* BUTTON CHUNG */
-    .btn {
-      min-height: 40px;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn .material-symbols-rounded {
-      font-size: 20px;
-    }
-
-    .btn-primary {
-      background: #0288d1;
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: #0277bd;
-      box-shadow: 0 4px 12px rgba(2, 119, 189, 0.18);
-    }
-
-    .btn-secondary {
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #e2e8f0;
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: #e2e8f0;
-    }
-
-    /* NÚT CHI TIẾT */
-    .btn-detail {
-      min-height: 34px;
-      padding: 6px 12px;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      border-radius: 9px;
-    }
-
-    .btn-detail:hover {
-      background: #bae6fd;
-    }
-
-    /* NÚT HỦY LỊCH */
-    .btn-cancel-appointment {
-      min-height: 34px;
-      padding: 6px 12px;
-      background: #fff1f2;
-      color: #be123c;
-      border: 1px solid #fecdd3;
-      border-radius: 9px;
-    }
-
-    .btn-cancel-appointment:hover {
-      background: #ffe4e6;
-    }
-
-    .btn-danger {
-      background: #dc2626;
-      color: #ffffff;
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: #b91c1c;
-    }
-
-    /* BẢNG LỊCH TIÊM */
-    .table-wrapper {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid #dbe5ee;
-      border-radius: 12px;
-      background: #ffffff;
-    }
-
-    table {
-      width: 100%;
-      min-width: 1100px;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th {
-      padding: 12px 9px;
-      background: #0288d1;
-      color: #ffffff;
-      border-right: 1px solid rgba(255, 255, 255, 0.3);
-      text-align: center;
-      white-space: nowrap;
-      font-weight: 700;
-    }
-
-    th:last-child {
-      border-right: none;
-    }
-
-    td {
-      padding: 11px 9px;
-      border-right: 1px solid #e2e8f0;
-      border-bottom: 1px solid #e2e8f0;
-      background: #ffffff;
-      vertical-align: middle;
-      color: #334155;
-    }
-
-    td:last-child {
-      border-right: none;
-    }
-
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    tbody tr:nth-child(even) td {
-      background: #f8fafc;
-    }
-
-    tbody tr:hover td {
-      background: #f0f9ff;
-    }
-
-    .text-center {
-      text-align: center;
-    }
-
-    /* NHÓM THAO TÁC */
-    .action-group {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      flex-wrap: nowrap;
-    }
-
-    .action-menu-trigger {
-      width: 38px;
-      min-width: 38px;
-      height: 34px;
-      min-height: 34px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      flex-shrink: 0;
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .action-group>.btn,
-    .action-group>.action-menu-trigger {
-      height: 34px;
-      min-height: 34px;
-      max-height: 34px;
-      box-sizing: border-box;
-      border-radius: 7px;
-    }
-
-    .action-group>.btn {
-      padding: 7px 12px;
-      font-size: 12px;
-      line-height: 1;
-      white-space: nowrap;
-    }
-
-    .action-menu-trigger .material-symbols-rounded {
-      font-size: 20px;
-      line-height: 1;
-    }
-
-    /* BADGE TRẠNG THÁI */
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 30px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-
-    .status-cho {
-      background: #fff7db;
-      color: #92400e;
-      border-color: #fde68a;
-    }
-
-    .status-duyet {
-      background: #dcfce7;
-      color: #166534;
-      border-color: #bbf7d0;
-    }
-
-    .status-da-tiem {
-      background: #e0f2fe;
-      color: #0369a1;
-      border-color: #bae6fd;
-    }
-
-    .status-huy {
-      background: #fee2e2;
-      color: #b91c1c;
-      border-color: #fecaca;
-    }
-
-    /* KHÔNG CÓ DỮ LIỆU */
-    .empty-state {
-      padding: 32px 20px;
-      text-align: center;
-      font-size: 14px;
-      color: #64748b;
-    }
-
-    .empty-state .material-symbols-rounded {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 36px;
-      color: #94a3b8;
-    }
-
-    /* MODAL OVERLAY */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: rgba(15, 23, 42, 0.52);
-      z-index: 9999;
-    }
-
-    .modal-overlay.show {
-      display: flex;
-    }
-
-    /* MODAL BOX */
-    .modal-box {
-      width: 100%;
-      max-width: 620px;
-      max-height: 88vh;
-      display: flex;
-      flex-direction: column;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow:
-        0 24px 60px rgba(15, 23, 42, 0.24),
-        0 8px 20px rgba(15, 23, 42, 0.08);
-    }
-
-    /* MODAL HEADER */
-    .modal-header {
-      flex-shrink: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 64px;
-      padding: 16px 20px;
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .modal-header h3 {
-      margin: 0;
-      color: #075985;
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .modal-close {
-      width: 38px;
-      height: 38px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: none;
-      border-radius: 10px;
-      background: #f1f5f9;
-      color: #475569;
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .modal-close:hover {
-      background: #e2e8f0;
-      color: #0f172a;
-    }
-
-    .modal-close .material-symbols-rounded {
-      font-size: 22px;
-    }
-
-    /* MODAL BODY */
-    .modal-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-    }
-
-    /* MODAL FOOTER */
-    .modal-footer {
-      flex-shrink: 0;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 20px;
-      background: #ffffff;
-      border-top: 1px solid #e2e8f0;
-    }
-
-    /* CHI TIẾT LỊCH */
-    .detail-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .detail-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 10px 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-    }
-
-    .detail-item.full {
-      grid-column: 1 / -1;
-    }
-
-    .detail-label {
-      color: #64748b;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .detail-value {
-      color: #1f2937;
-      font-size: 13px;
-      font-weight: 400;
-      line-height: 1.5;
-      word-break: break-word;
-    }
-
-    /* THÔNG TIN TRONG MODAL HỦY LỊCH */
-    .payment-summary {
-      margin-bottom: 20px;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #f8fafc;
-    }
-
-    .payment-summary-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      padding: 12px 14px;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 13px;
-    }
-
-    .payment-summary-row:last-child {
-      border-bottom: none;
-    }
-
-    .payment-summary-row span {
-      color: #64748b;
-      font-weight: 600;
-    }
-
-    .payment-summary-row strong {
-      color: #1f2937;
-      text-align: right;
-      font-weight: 700;
-      word-break: break-word;
-    }
-
-    /* HỦY LỊCH / YÊU CẦU HOÀN TIỀN */
-    .cancel-warning {
-      margin-bottom: 16px;
-      padding: 13px 14px;
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      border-radius: 10px;
-      color: #9a3412;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .cancel-form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-top: 16px;
-    }
-
-    .cancel-form-group label {
-      color: #475569;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .cancel-form-group textarea {
-      width: 100%;
-      min-height: 110px;
-      padding: 11px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      resize: vertical;
-      font-family: inherit;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #1f2937;
-      background: #ffffff;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .cancel-form-group textarea:focus {
-      border-color: #0288d1;
-      box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.12);
-    }
-
-    .cancel-form-hint {
-      color: #64748b;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    /* RESPONSIVE */
-    @media (max-width: 768px) {
-      .card {
-        padding: 14px;
+const API_BASE_URL = "http://localhost:3000/api";
+
+const user = JSON.parse(localStorage.getItem("user") || "null");
+if (!user || !localStorage.getItem("token")) {
+  alert("Bạn chưa đăng nhập! Vui lòng đăng nhập để đặt lịch tiêm.");
+  window.top.location.href = new URL(
+    "../common/dangnhap.html",
+    window.location.href
+  ).href;
+}
+
+const formDatLich = document.getElementById("formDatLich");
+const inputHoTen = document.getElementById("hoTen");
+const inputSoDienThoai = document.getElementById("soDienThoai");
+const inputNgaySinhNguoiTiem = document.getElementById("ngaySinhNguoiTiem");
+const selectGioiTinhNguoiTiem = document.getElementById("gioiTinhNguoiTiem");
+const inputEmailNguoiTiem = document.getElementById("emailNguoiTiem");
+const inputNgayTiem = document.getElementById("ngayTiem");
+const inputGioTiem = document.getElementById("gioTiem");
+const selectCoSoTiem = document.getElementById("coSoTiem");
+const selectLoaiVaccine = document.getElementById("loaiVaccine");
+const selectMoiQuanHe = document.getElementById("moiQuanHe");
+const inputGhiChu = document.getElementById("ghiChu");
+
+// ===============================
+// REGEX / CẤU HÌNH
+// ===============================
+
+const fullNameRegex = /^[A-Za-zÀ-ỹ]+(?:\s[A-Za-zÀ-ỹ]+)*$/;
+const phoneRegex = /^0\d{9}$/;
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const noteRegex = /^[A-Za-zÀ-ỹ0-9\s,.;:/()\-]*$/;
+
+const MAX_NOTE_LENGTH = 200;
+
+// ===============================
+// LƯU THÔNG TIN BẢN THÂN
+// ===============================
+
+let thongTinBanThan = {
+  ho_ten: "",
+  so_dien_thoai: "",
+  ngay_sinh: "",
+  gioi_tinh: "",
+  email: ""
+};
+
+// ===============================
+// HÀM DÙNG CHUNG
+// ===============================
+
+function isEmpty(value) {
+  return !value || value.toString().trim() === "";
+}
+
+function getTodayString() {
+  const now = new Date();
+
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+    2,
+    "0"
+  )}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function getMaxBookingDateString(days = 30) {
+  const now = new Date();
+
+  now.setDate(now.getDate() + days);
+
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+    2,
+    "0"
+  )}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function normalizeDate(value) {
+  if (!value) return "";
+
+  const str = String(value);
+
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+    return str.substring(0, 10);
+  }
+
+  return "";
+}
+function isValidRealDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const [year, month, day] =
+    value.split("-").map(Number);
+
+  if (year < 1) return false;
+
+  const date = new Date(0);
+  date.setFullYear(year, month - 1, day);
+  date.setHours(0, 0, 0, 0);
+
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+}
+// ===============================
+// AUTH HEADER
+// ===============================
+
+function getAuthHeaders(hasJsonBody = false) {
+  const token = localStorage.getItem("token");
+
+  const headers = {
+    Authorization: `Bearer ${token || ""}`
+  };
+
+  if (hasJsonBody) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  return headers;
+}
+
+// ===============================
+// ĐIỀN THÔNG TIN BẢN THÂN
+// ===============================
+
+function dienThongTinBanThan() {
+  inputHoTen.value = thongTinBanThan.ho_ten || "";
+  inputSoDienThoai.value = thongTinBanThan.so_dien_thoai || "";
+  inputNgaySinhNguoiTiem.value = thongTinBanThan.ngay_sinh || "";
+  selectGioiTinhNguoiTiem.value = thongTinBanThan.gioi_tinh || "";
+  inputEmailNguoiTiem.value = thongTinBanThan.email || "";
+
+  clearError(inputHoTen);
+  clearError(inputSoDienThoai);
+  clearError(inputNgaySinhNguoiTiem);
+  clearError(selectGioiTinhNguoiTiem);
+  clearError(inputEmailNguoiTiem);
+}
+
+// ===============================
+// CHUYỂN SANG ĐẶT CHO NGƯỜI THÂN
+// ===============================
+
+function dienThongTinNguoiThan() {
+  // Thông tin thuộc về người được tiêm phải nhập lại
+  inputHoTen.value = "";
+  inputNgaySinhNguoiTiem.value = "";
+  selectGioiTinhNguoiTiem.value = "";
+  inputEmailNguoiTiem.value = "";
+
+  // SĐT là SĐT liên hệ của lịch tiêm
+  // Mặc định giữ SĐT của người đang đăng nhập
+  inputSoDienThoai.value =
+    thongTinBanThan.so_dien_thoai || "";
+
+  clearError(inputHoTen);
+  clearError(inputSoDienThoai);
+  clearError(inputNgaySinhNguoiTiem);
+  clearError(selectGioiTinhNguoiTiem);
+  clearError(inputEmailNguoiTiem);
+}
+
+// ===============================
+// LOAD THÔNG TIN CÁ NHÂN
+// ===============================
+
+async function loadThongTinCaNhan() {
+  const nguoiDungId = user.id;
+
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/profile/${nguoiDungId}`,
+      {
+        headers: getAuthHeaders()
       }
+    );
 
-      .modal-overlay {
-        padding: 12px;
-      }
+    if (!res.ok) {
+      throw new Error("Không tải được thông tin cá nhân");
+    }
 
-      .modal-box {
-        max-height: 92vh;
-        border-radius: 14px;
-      }
+    const profile = await res.json();
 
-      .modal-header {
-        padding: 14px 16px;
-      }
+    thongTinBanThan = {
+      ho_ten:
+        profile.ho_ten ||
+        user.ho_ten ||
+        user.ten_dang_nhap ||
+        "",
 
-      .modal-body {
-        padding: 16px;
-      }
+      so_dien_thoai:
+        profile.so_dien_thoai ||
+        user.so_dien_thoai ||
+        "",
 
-      .modal-footer {
-        padding: 12px 16px;
-        flex-direction: column-reverse;
-      }
+      ngay_sinh:
+        normalizeDate(profile.ngay_sinh) ||
+        normalizeDate(user.ngay_sinh) ||
+        "",
 
-      .modal-footer .btn {
-        width: 100%;
-      }
+      gioi_tinh:
+        profile.gioi_tinh ||
+        user.gioi_tinh ||
+        "",
 
-      .detail-grid {
-        grid-template-columns: 1fr;
-      }
+      email:
+        profile.email ||
+        user.email ||
+        ""
+    };
 
-      .detail-item.full {
-        grid-column: auto;
-      }
+    if (selectMoiQuanHe) {
+      selectMoiQuanHe.value = "Bản thân";
+    }
 
-      .payment-summary-row {
-        flex-direction: column;
-        gap: 4px;
-      }
+    dienThongTinBanThan();
 
-      .payment-summary-row strong {
-        text-align: left;
+  } catch (err) {
+    console.warn(
+      "Không lấy được hồ sơ cá nhân, dùng dữ liệu localStorage:",
+      err
+    );
+
+    thongTinBanThan = {
+      ho_ten:
+        user.ho_ten ||
+        user.ten_dang_nhap ||
+        "",
+
+      so_dien_thoai:
+        user.so_dien_thoai ||
+        "",
+
+      ngay_sinh:
+        normalizeDate(user.ngay_sinh),
+
+      gioi_tinh:
+        user.gioi_tinh ||
+        "",
+
+      email:
+        user.email ||
+        ""
+    };
+
+    if (selectMoiQuanHe) {
+      selectMoiQuanHe.value = "Bản thân";
+    }
+
+    dienThongTinBanThan();
+  }
+}
+
+// ===============================
+// XỬ LÝ THAY ĐỔI MỐI QUAN HỆ
+// ===============================
+
+if (selectMoiQuanHe) {
+  selectMoiQuanHe.addEventListener(
+    "change",
+    () => {
+      if (
+        selectMoiQuanHe.value === "Bản thân"
+      ) {
+        dienThongTinBanThan();
+      } else {
+        dienThongTinNguoiThan();
       }
     }
+  );
+}
 
-    /* MENU BA CHẤM */
-    .action-popup {
-      min-width: 180px;
+// ===============================
+// NGÀY GIỜ
+// ===============================
+
+function isValidWorkingHour(timeValue) {
+  if (
+    typeof timeValue !== "string" ||
+    !/^\d{2}:\d{2}$/.test(timeValue)
+  ) {
+    return false;
+  }
+
+  const [hour, minute] = timeValue.split(":").map(Number);
+
+  if (hour > 23 || minute > 59) {
+    return false;
+  }
+
+  const totalMinutes = hour * 60 + minute;
+
+  const morning =
+    totalMinutes >= 7 * 60 &&
+    totalMinutes <= 11 * 60;
+
+  const afternoon =
+    totalMinutes >= 13 * 60 &&
+    totalMinutes <= 16 * 60 + 30;
+
+  return morning || afternoon;
+}
+// ===============================
+// HIỂN THỊ LỖI
+// ===============================
+
+function showError(input, message) {
+  const formGroup =
+    input.closest(".form-group");
+
+  const errorEl =
+    formGroup?.querySelector(
+      `.error-message[data-for="${input.id}"]`
+    );
+
+  if (errorEl) {
+    errorEl.textContent = message;
+  }
+
+  input.classList.add("input-error");
+}
+
+function clearError(input) {
+  if (!input) return;
+
+  const formGroup =
+    input.closest(".form-group");
+
+  const errorEl =
+    formGroup?.querySelector(
+      `.error-message[data-for="${input.id}"]`
+    );
+
+  if (errorEl) {
+    errorEl.textContent = "";
+  }
+
+  input.classList.remove("input-error");
+}
+
+// ===============================
+// GIỚI HẠN NGÀY
+// ===============================
+
+if (inputNgayTiem) {
+  inputNgayTiem.min = getMaxBookingDateString(1);
+  inputNgayTiem.max = getMaxBookingDateString(30);
+}
+
+if (inputNgaySinhNguoiTiem) {
+  inputNgaySinhNguoiTiem.max =
+    getTodayString();
+}
+
+// ===============================
+// VALIDATE HỌ TÊN
+// ===============================
+
+function validateHoTen() {
+  const value =
+    inputHoTen.value;
+
+  if (isEmpty(value)) {
+    showError(
+      inputHoTen,
+      "Vui lòng nhập họ và tên người được tiêm."
+    );
+
+    return false;
+  }
+
+  if (value !== value.trim()) {
+    showError(
+      inputHoTen,
+      "Họ và tên không được có khoảng trắng ở đầu hoặc cuối."
+    );
+
+    return false;
+  }
+
+  if (
+    value.trim().length < 2 ||
+    value.trim().length > 50
+  ) {
+    showError(
+      inputHoTen,
+      "Họ và tên phải từ 2 đến 50 ký tự."
+    );
+
+    return false;
+  }
+
+  if (
+    !fullNameRegex.test(
+      value.trim()
+    )
+  ) {
+    showError(
+      inputHoTen,
+      "Họ và tên không được chứa số hoặc ký tự đặc biệt."
+    );
+
+    return false;
+  }
+
+  clearError(inputHoTen);
+
+  return true;
+}
+
+// ===============================
+// VALIDATE SỐ ĐIỆN THOẠI
+// ===============================
+
+function validateSoDienThoai() {
+  const value =
+    inputSoDienThoai.value;
+
+  if (isEmpty(value)) {
+    showError(
+      inputSoDienThoai,
+      "Vui lòng nhập số điện thoại liên hệ."
+    );
+
+    return false;
+  }
+
+  if (
+    !phoneRegex.test(
+      value.trim()
+    )
+  ) {
+    showError(
+      inputSoDienThoai,
+      "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0."
+    );
+
+    return false;
+  }
+
+  clearError(inputSoDienThoai);
+
+  return true;
+}
+
+// ===============================
+// VALIDATE NGÀY SINH
+// ===============================
+
+function validateNgaySinhNguoiTiem() {
+  const value = inputNgaySinhNguoiTiem.value;
+
+  // 1. Bắt buộc nhập
+  if (isEmpty(value)) {
+    showError(
+      inputNgaySinhNguoiTiem,
+      "Vui lòng chọn ngày sinh người được tiêm."
+    );
+    return false;
+  }
+
+  // 2. Kiểm tra định dạng, ngày thực tế và năm nhuận
+  if (!isValidRealDate(value)) {
+    showError(
+      inputNgaySinhNguoiTiem,
+      "Ngày sinh không hợp lệ."
+    );
+    return false;
+  }
+
+  const today = getTodayString();
+
+  // 3. Không cho chọn ngày trong tương lai
+  if (value > today) {
+    showError(
+      inputNgaySinhNguoiTiem,
+      "Ngày sinh không được lớn hơn ngày hiện tại."
+    );
+    return false;
+  }
+
+  // 4. Kiểm tra tuổi từ 0 đến 100
+  const [birthYear, birthMonth, birthDay] =
+    value.split("-").map(Number);
+
+  const now = new Date();
+
+  let age = now.getFullYear() - birthYear;
+
+  if (
+    now.getMonth() + 1 < birthMonth ||
+    (
+      now.getMonth() + 1 === birthMonth &&
+      now.getDate() < birthDay
+    )
+  ) {
+    age--;
+  }
+
+  if (age > 100) {
+    showError(
+      inputNgaySinhNguoiTiem,
+      "Tuổi người được tiêm không được vượt quá 100 tuổi."
+    );
+    return false;
+  }
+
+  clearError(inputNgaySinhNguoiTiem);
+  return true;
+}
+// ===============================
+// VALIDATE GIỚI TÍNH
+// ===============================
+
+function validateGioiTinhNguoiTiem() {
+  if (
+    isEmpty(
+      selectGioiTinhNguoiTiem.value
+    )
+  ) {
+    showError(
+      selectGioiTinhNguoiTiem,
+      "Vui lòng chọn giới tính người được tiêm."
+    );
+
+    return false;
+  }
+
+  clearError(
+    selectGioiTinhNguoiTiem
+  );
+
+  return true;
+}
+
+// ===============================
+// VALIDATE EMAIL
+// ===============================
+
+function validateEmailNguoiTiem() {
+  const value =
+    inputEmailNguoiTiem.value.trim();
+
+  if (isEmpty(value)) {
+    clearError(
+      inputEmailNguoiTiem
+    );
+
+    return true;
+  }
+
+  if (
+    !emailRegex.test(value)
+  ) {
+    showError(
+      inputEmailNguoiTiem,
+      "Email không đúng định dạng."
+    );
+
+    return false;
+  }
+
+  clearError(
+    inputEmailNguoiTiem
+  );
+
+  return true;
+}
+
+// ===============================
+// VALIDATE NGÀY TIÊM
+// ===============================
+
+function validateNgayTiem() {
+  const value = inputNgayTiem.value;
+
+  if (isEmpty(value)) {
+    showError(inputNgayTiem, "Vui lòng chọn ngày tiêm mong muốn.");
+    return false;
+  }
+
+  if (!isValidRealDate(value)) {
+    showError(inputNgayTiem, "Ngày tiêm không hợp lệ.");
+    return false;
+  }
+
+  if (value <= getTodayString()) {
+    showError(
+      inputNgayTiem,
+      "Vui lòng đặt lịch tiêm trước ít nhất 1 ngày. Không thể đặt lịch trong ngày hiện tại."
+    );
+
+    return false;
+  }
+
+  if (value > getMaxBookingDateString(30)) {
+    showError(
+      inputNgayTiem,
+      "Chỉ được đặt lịch trong vòng 30 ngày tới."
+    );
+    return false;
+  }
+
+  clearError(inputNgayTiem);
+  return true;
+}
+
+// ===============================
+// VALIDATE GIỜ TIÊM
+// ===============================
+
+function validateGioTiem() {
+  const value = inputGioTiem.value;
+
+  if (isEmpty(value)) {
+    showError(inputGioTiem, "Vui lòng chọn giờ tiêm mong muốn.");
+    return false;
+  }
+
+  if (!isValidWorkingHour(value)) {
+    showError(
+      inputGioTiem,
+      "Chỉ nhận lịch từ 07:00–11:00 hoặc 13:00–16:30."
+    );
+    return false;
+  }
+
+  const ngayTiem = inputNgayTiem.value;
+
+  if (!isValidRealDate(ngayTiem)) {
+    showError(
+      inputGioTiem,
+      "Vui lòng chọn ngày tiêm hợp lệ trước."
+    );
+    return false;
+  }
+
+  if (
+    ngayTiem <= getTodayString() ||
+    ngayTiem > getMaxBookingDateString(30)
+  ) {
+    showError(
+      inputGioTiem,
+      "Ngày tiêm nằm ngoài phạm vi đặt lịch."
+    );
+    return false;
+  }
+
+  clearError(inputGioTiem);
+  return true;
+}
+// ===============================
+// VALIDATE CƠ SỞ
+// ===============================
+
+function validateCoSoTiem() {
+  if (
+    isEmpty(
+      selectCoSoTiem.value
+    )
+  ) {
+    showError(
+      selectCoSoTiem,
+      "Vui lòng chọn cơ sở tiêm."
+    );
+
+    return false;
+  }
+
+  clearError(selectCoSoTiem);
+
+  return true;
+}
+
+// ===============================
+// VALIDATE VACCINE
+// ===============================
+
+function validateLoaiVaccine() {
+  if (
+    isEmpty(
+      selectLoaiVaccine.value
+    )
+  ) {
+    showError(
+      selectLoaiVaccine,
+      "Vui lòng chọn loại vaccine hoặc gói vaccine."
+    );
+
+    return false;
+  }
+
+  clearError(
+    selectLoaiVaccine
+  );
+
+  return true;
+}
+
+// ===============================
+// VALIDATE MỐI QUAN HỆ
+// ===============================
+
+function validateMoiQuanHe() {
+  if (
+    isEmpty(
+      selectMoiQuanHe.value
+    )
+  ) {
+    showError(
+      selectMoiQuanHe,
+      "Vui lòng chọn mối quan hệ."
+    );
+
+    return false;
+  }
+
+  clearError(
+    selectMoiQuanHe
+  );
+
+  return true;
+}
+
+// ===============================
+// VALIDATE GHI CHÚ
+// ===============================
+
+function validateGhiChu() {
+  const value =
+    inputGhiChu.value;
+
+  if (isEmpty(value)) {
+    clearError(inputGhiChu);
+
+    return true;
+  }
+
+  if (
+    value !== value.trim()
+  ) {
+    showError(
+      inputGhiChu,
+      "Ghi chú không được có khoảng trắng ở đầu hoặc cuối."
+    );
+
+    return false;
+  }
+
+  if (
+    value.trim().length >
+    MAX_NOTE_LENGTH
+  ) {
+    showError(
+      inputGhiChu,
+      `Ghi chú không được vượt quá ${MAX_NOTE_LENGTH} ký tự.`
+    );
+
+    return false;
+  }
+
+  if (
+    !noteRegex.test(
+      value.trim()
+    )
+  ) {
+    showError(
+      inputGhiChu,
+      "Ghi chú chứa ký tự không hợp lệ."
+    );
+
+    return false;
+  }
+
+  clearError(inputGhiChu);
+
+  return true;
+}
+
+// ===============================
+// VALIDATE TOÀN FORM
+// ===============================
+
+function validateForm() {
+  return (
+    validateHoTen() &&
+    validateSoDienThoai() &&
+    validateNgaySinhNguoiTiem() &&
+    validateGioiTinhNguoiTiem() &&
+    validateEmailNguoiTiem() &&
+    validateNgayTiem() &&
+    validateGioTiem() &&
+    validateCoSoTiem() &&
+    validateLoaiVaccine() &&
+    validateMoiQuanHe() &&
+    validateGhiChu()
+  );
+}
+
+// ===============================
+// VALIDATE KHI NHẬP
+// ===============================
+
+[
+  [
+    inputHoTen,
+    validateHoTen
+  ],
+
+  [
+    inputSoDienThoai,
+    validateSoDienThoai
+  ],
+
+  [
+    inputNgaySinhNguoiTiem,
+    validateNgaySinhNguoiTiem
+  ],
+
+  [
+    selectGioiTinhNguoiTiem,
+    validateGioiTinhNguoiTiem
+  ],
+
+  [
+    inputEmailNguoiTiem,
+    validateEmailNguoiTiem
+  ],
+
+  [
+    inputNgayTiem,
+    validateNgayTiem
+  ],
+
+  [
+    inputGioTiem,
+    validateGioTiem
+  ],
+
+  [
+    selectCoSoTiem,
+    validateCoSoTiem
+  ],
+
+  [
+    selectLoaiVaccine,
+    validateLoaiVaccine
+  ],
+
+  [
+    selectMoiQuanHe,
+    validateMoiQuanHe
+  ],
+
+  [
+    inputGhiChu,
+    validateGhiChu
+  ]
+
+].forEach(
+  ([el, fn]) => {
+
+    if (!el) return;
+
+    el.addEventListener(
+      "input",
+      () => {
+        if (
+          el.value.trim()
+        ) {
+          fn();
+        } else {
+          clearError(el);
+        }
+      }
+    );
+
+    el.addEventListener(
+      "change",
+      fn
+    );
+
+    el.addEventListener(
+      "blur",
+      fn
+    );
+  }
+);
+if (inputNgayTiem && inputGioTiem) {
+  inputNgayTiem.addEventListener("change", () => {
+    if (inputGioTiem.value) {
+      validateGioTiem();
+    }
+  });
+}
+// ===============================
+// LOAD VACCINE THEO CƠ SỞ
+// ===============================
+
+async function loadVaccineOptions(coSoId) {
+  // Reset danh sách vaccine
+  selectLoaiVaccine.innerHTML =
+    `<option value="">-- Chọn loại vaccine / gói --</option>`;
+
+  // Chưa chọn cơ sở thì chưa được chọn vaccine
+  if (!coSoId) {
+    selectLoaiVaccine.disabled = true;
+    return;
+  }
+
+  selectLoaiVaccine.disabled = true;
+
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/lo-vaccine?co_so_id=${coSoId}`
+    );
+
+    if (!res.ok) {
+      throw new Error(
+        "Không tải được danh sách vaccine của cơ sở"
+      );
     }
 
-    .action-popup .btn-cancel-appointment {
-      display: flex;
-      width: 100%;
-      min-height: 42px;
-      justify-content: flex-start;
-      padding: 10px 14px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: #dc2626;
-      font-size: 13px;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
+    const data = await res.json();
+
+    const today = getTodayString();
+
+    // Lọc các lô thực sự còn sử dụng được
+    const usableLots = data.filter((lot) => {
+      const hanSuDung = normalizeDate(
+        lot.han_su_dung
+      );
+
+      return (
+        lot.trang_thai === "DANG_SU_DUNG" &&
+        Number(lot.so_luong_con) > 0 &&
+        hanSuDung &&
+        hanSuDung >= today
+      );
+    });
+
+    // Một vaccine có thể có nhiều lô tại cùng cơ sở.
+    // Dropdown chỉ hiển thị vaccine 1 lần.
+    const vaccineMap = new Map();
+
+    usableLots.forEach((lot) => {
+      const vaccineId = Number(
+        lot.vaccine_id
+      );
+
+      if (!vaccineMap.has(vaccineId)) {
+        vaccineMap.set(vaccineId, {
+          id: vaccineId,
+          ten_vaccine: lot.ten_vaccine
+        });
+      }
+    });
+
+    const vaccines = Array.from(
+      vaccineMap.values()
+    );
+
+    if (vaccines.length === 0) {
+      selectLoaiVaccine.innerHTML =
+        `<option value="">-- Cơ sở hiện không có vaccine khả dụng --</option>`;
+
+      selectLoaiVaccine.disabled = true;
+
+      return;
     }
 
-    .action-popup .btn-cancel-appointment:hover {
-      background: #fff1f2;
+    vaccines.forEach((vaccine) => {
+      const option =
+        document.createElement("option");
+
+      option.value = vaccine.id;
+
+      option.textContent =
+        vaccine.ten_vaccine;
+
+      selectLoaiVaccine.appendChild(
+        option
+      );
+    });
+
+    selectLoaiVaccine.disabled = false;
+
+  } catch (err) {
+    console.error(
+      "Lỗi load vaccine theo cơ sở:",
+      err
+    );
+
+    selectLoaiVaccine.innerHTML =
+      `<option value="">-- Không tải được vaccine --</option>`;
+
+    selectLoaiVaccine.disabled = true;
+  }
+}
+
+// ===============================
+// ĐỔI CƠ SỞ → LOAD LẠI VACCINE
+// ===============================
+
+if (selectCoSoTiem) {
+  selectCoSoTiem.addEventListener(
+    "change",
+    async () => {
+      const coSoId =
+        selectCoSoTiem.value;
+
+      // Xóa vaccine đã chọn của cơ sở trước
+      selectLoaiVaccine.value = "";
+
+      clearError(selectLoaiVaccine);
+
+      await loadVaccineOptions(
+        coSoId
+      );
     }
+  );
+}
 
-    /* =========================================
-   VAX AI - TRẠNG THÁI PASTEL NHẸ
-   TRANG LỊCH TIÊM KHÁCH HÀNG
-   ========================================= */
+// ===============================
+// GỬI YÊU CẦU ĐẶT LỊCH
+// ===============================
 
-    /* Trạng thái lịch tiêm chính */
-    #lichTableBody .status-text {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 6px 10px;
-      min-height: 30px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.3;
-      white-space: nowrap;
-      border: none;
+async function datLichTiem(payload) {
+  const res = await fetch(
+    `${API_BASE_URL}/lich`,
+    {
+      method: "POST",
+
+      headers:
+        getAuthHeaders(true),
+
+      body:
+        JSON.stringify(payload)
     }
+  );
 
-    /* Biểu tượng trạng thái */
-    #lichTableBody .status-text .material-symbols-rounded {
-      font-size: 17px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
+  const data =
+    await res
+      .json()
+      .catch(() => null);
 
-    /* Chờ duyệt - Vàng pastel */
-    #lichTableBody .status-pending {
-      background: #FFFBEB;
-      color: #92400E;
-    }
+  if (!res.ok) {
+    throw new Error(
+      data?.message ||
+      "Đặt lịch thất bại"
+    );
+  }
 
-    /* Đã duyệt - Xanh dương pastel */
-    #lichTableBody .status-approved {
-      background: #EFF6FF;
-      color: #1D4ED8;
-    }
+  return data;
+}
 
-    /* Đã tiêm - Xanh lá pastel */
-    #lichTableBody .status-success {
-      background: #ECFDF3;
-      color: #15803D;
-    }
+// ===============================
+// SUBMIT FORM ĐẶT LỊCH
+// ===============================
 
-    /* Đã hủy - Đỏ pastel */
-    #lichTableBody .status-danger {
-      background: #FEF2F2;
-      color: #B91C1C;
-    }
+if (formDatLich) {
+  formDatLich.addEventListener(
+    "submit",
+    async (e) => {
 
-    /* Trạng thái không xác định */
-    #lichTableBody .status-neutral {
-      background: #F1F5F9;
-      color: #64748B;
-    }
+      e.preventDefault();
 
-    /* =========================================
-   TRẠNG THÁI HOÀN TIỀN - DÒNG PHỤ
-   Chỉ biểu tượng + chữ, không nền
-   ========================================= */
-
-    #lichTableBody .refund-status {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      margin-top: 6px;
-      background: transparent;
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1.4;
-      text-align: center;
-    }
-
-    /* Biểu tượng hoàn tiền */
-    #lichTableBody .refund-status .material-symbols-rounded {
-      font-size: 15px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    /* Chờ xử lý hoàn tiền */
-    #lichTableBody .refund-pending {
-      color: #A16207;
-    }
-
-    /* Đã hoàn tiền */
-    #lichTableBody .refund-success {
-      color: #15803D;
-    }
-
-    /* Yêu cầu hoàn tiền bị từ chối */
-    #lichTableBody .refund-danger {
-      color: #B91C1C;
-    }
-
-    /* =========================================
-   CHI TIẾT LỊCH - LÝ DO HỦY / HOÀN TIỀN
-   ========================================= */
-
-    /* Nội dung dài tự động xuống dòng */
-    #detailCancelReason,
-    #detailRefundReason {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      line-height: 1.6;
-    }
-
-    /* Phân biệt tiêu đề và nội dung hoàn tiền */
-    #detailRefundGroup {
-      gap: 7px;
-    }
-
-    /* Trạng thái chờ hoàn tiền */
-    #detailRefundStatus {
-      color: #A16207;
-      font-weight: 600;
-    }
-
-    /* Responsive trên màn hình nhỏ */
-    @media (max-width: 600px) {
-      #lichTableBody .status-text {
-        font-size: 11px;
-        padding: 5px 8px;
+      if (
+        !validateForm()
+      ) {
+        return;
       }
 
-      #lichTableBody .refund-status {
-        font-size: 10px;
-      }
-    }
+      // Ghi chú chỉ lưu đúng nội dung
+      // người dùng nhập.
+      // SĐT, email, cơ sở, mối quan hệ
+      // đã có cột riêng nên không nhét
+      // thêm vào ghi_chu.
+      const data = {
+        nguoi_dung_id:
+          user.id,
 
-    /* =========================================
-   CĂN GIỮA CỘT TRẠNG THÁI
-   ========================================= */
+        ho_ten:
+          inputHoTen.value.trim(),
 
-    #lichTableBody tr>td:nth-child(7) {
-      display: table-cell !important;
-      text-align: center !important;
-      vertical-align: middle !important;
-    }
+        so_dien_thoai:
+          inputSoDienThoai.value.trim(),
 
-    /* Nhãn chính */
-    #lichTableBody tr>td:nth-child(7) .status-text {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      width: fit-content !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-    }
+        ngay_sinh_nguoi_tiem:
+          inputNgaySinhNguoiTiem.value,
 
-    /* Dòng chờ xử lý hoàn tiền */
-    #lichTableBody tr>td:nth-child(7) .refund-status {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      width: 100% !important;
-      margin-top: 6px !important;
-    }
+        gioi_tinh_nguoi_tiem:
+          selectGioiTinhNguoiTiem.value,
 
-    /* =========================================
-   VAX AI - ĐỒNG BỘ NÚT LỊCH TIÊM KHÁCH HÀNG
-   Theo mẫu Quản lý vaccine Admin
-   ========================================= */
+        email_nguoi_tiem:
+          inputEmailNguoiTiem.value.trim() ||
+          null,
 
-    /* Nút Chi tiết */
+        vaccine:
+          selectLoaiVaccine.options[
+            selectLoaiVaccine.selectedIndex
+          ].text,
 
-    #lichTableBody .btn-detail {
-      height: 34px;
-      min-height: 34px;
-      max-height: 34px;
-      width: auto;
-      min-width: 0;
-      padding: 0 11px;
+        vaccine_id:
+          Number(
+            selectLoaiVaccine.value
+          ),
 
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+        moi_quan_he:
+          selectMoiQuanHe.value,
 
-      background: #ffffff;
-      color: #0288d1;
-      border: 1px solid #0288d1;
-      border-radius: 7px;
+        ngay_tiem:
+          inputNgayTiem.value,
 
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
-      white-space: nowrap;
+        gio_tiem:
+          inputGioTiem.value,
 
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-    }
+        co_so_id:
+          Number(
+            selectCoSoTiem.value
+          ),
 
+        ghi_chu:
+          inputGhiChu.value.trim() ||
+          null
+      };
 
-    #lichTableBody .btn-detail:hover {
-      background: #e1f5fe;
-    }
+      console.log(
+        "DỮ LIỆU ĐẶT LỊCH:",
+        data
+      );
 
-    /* Nút ba chấm */
-    #lichTableBody .action-menu-trigger {
-      width: 34px;
-      min-width: 34px;
-      height: 34px;
-      min-height: 34px;
-      max-height: 34px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      const submitBtn =
+        formDatLich.querySelector(
+          "button[type='submit']"
+        );
 
-      background: #ffffff;
-      color: #475569;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      const oldText =
+        submitBtn.innerHTML;
 
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-    }
+      submitBtn.disabled = true;
 
-    #lichTableBody .action-menu-trigger:hover {
-      background: #f1f5f9;
-    }
+      submitBtn.innerHTML =
+        `<span class="material-symbols-rounded">hourglass_top</span><span>Đang xử lý...</span>`;
 
-    /* Hai nút cùng chiều cao */
-    #lichTableBody .action-group>.btn,
-    #lichTableBody .action-group>.action-menu-trigger {
-      height: 34px;
-      min-height: 34px;
-      max-height: 34px;
-      box-sizing: border-box;
-    }
+      try {
+        const result =
+          await datLichTiem(
+            data
+          );
 
-    /* Khoảng cách hai nút */
-    #lichTableBody .action-group {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: nowrap;
-    }
+        alert(
+          result.message ||
+          "Đặt lịch tiêm thành công! Vui lòng chờ duyệt."
+        );
 
+        window.location.href = "lich-tiem.html";
 
-    /* =========================================
-   VAX AI - LỊCH TIÊM KHÁCH HÀNG MOBILE
-   BỐ CỤC GỌN - KHÔNG CUỘN NGANG
-========================================= */
+      } catch (err) {
 
-    @media (max-width: 600px) {
+        console.error(
+          "Lỗi đặt lịch:",
+          err
+        );
 
-      /* 1. Khung chính */
-      .card {
-        padding: 12px;
-        margin-bottom: 10px;
-        border-radius: 10px;
-      }
+        alert(
+          "Không thể đặt lịch tiêm.\n" +
+          err.message
+        );
 
-      /* 2. Hai bộ lọc nằm cạnh nhau */
+      } finally {
 
-      .filter-bar {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 8px !important;
-        width: 100%;
-        margin-bottom: 12px;
-      }
+        submitBtn.disabled =
+          false;
 
-      .filter-bar .filter-group {
-        min-width: 0;
-        width: 100%;
-        gap: 5px;
-      }
-
-      .filter-bar .filter-group label {
-        font-size: 11px;
-        line-height: 1.35;
-      }
-
-      .filter-bar .filter-group select,
-      .filter-bar .filter-group input {
-        width: 100%;
-        min-width: 0;
-        height: 38px;
-        padding: 0 5px;
-        font-size: 11px;
-        border-radius: 8px;
-      }
-
-      /* 3. Bỏ bố cục bảng ngang */
-      .table-wrapper {
-        width: 100%;
-        overflow: visible;
-        border: none;
-        background: transparent;
-      }
-
-      .table-wrapper table {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        border: none;
-        background: transparent;
-      }
-
-      .table-wrapper thead {
-        display: none;
-      }
-
-      #lichTableBody {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        width: 100%;
-      }
-
-      /* 4. Mỗi lịch tiêm là một card */
-      #lichTableBody tr {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        width: 100%;
-        min-width: 0;
-        gap: 0;
-        padding: 0;
-        overflow: hidden;
-        border: 1px solid #dbeafe;
-        border-radius: 10px;
-        background: #ffffff;
-      }
-
-      /* 5. Các ô thông tin */
-      #lichTableBody td {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        min-height: 0;
-        padding: 8px 10px;
-        border-right: none;
-        border-bottom: 1px solid #eef2f7;
-        background: transparent !important;
-        text-align: left !important;
-        font-size: 12px;
-        line-height: 1.4;
-        overflow-wrap: anywhere;
-      }
-
-      /* Nhãn ở đầu mỗi ô */
-      #lichTableBody td::before {
-        display: block;
-        margin-bottom: 3px;
-        color: #64748b;
-        font-size: 10px;
-        font-weight: 600;
-        text-transform: uppercase;
-      }
-
-      /* 6. Ẩn STT */
-      #lichTableBody td:nth-child(1) {
-        display: none;
-      }
-
-      /* 7. Người được tiêm */
-      #lichTableBody td:nth-child(2) {
-        grid-column: 1 / -1;
-        padding: 10px 12px;
-        background: #f0f9ff !important;
-        color: #0369a1;
-        font-size: 14px;
-        font-weight: 700;
-      }
-
-      #lichTableBody td:nth-child(2)::before {
-        content: "Người được tiêm";
-      }
-
-      /* 8. Vaccine */
-      #lichTableBody td:nth-child(3) {
-        grid-column: 1 / -1;
-      }
-
-      #lichTableBody td:nth-child(3)::before {
-        content: "Vaccine";
-      }
-
-      /* 9. Cơ sở tiêm */
-      #lichTableBody td:nth-child(4) {
-        grid-column: 1 / -1;
-      }
-
-      #lichTableBody td:nth-child(4)::before {
-        content: "Cơ sở tiêm";
-      }
-
-      /* 10. Ngày và giờ ở cùng hàng */
-      #lichTableBody td:nth-child(5)::before {
-        content: "Ngày tiêm";
-      }
-
-      #lichTableBody td:nth-child(6)::before {
-        content: "Giờ tiêm";
-      }
-
-      /* 11. Trạng thái nằm bên trái hàng cuối */
-      #lichTableBody tr>td:nth-child(7) {
-        display: block !important;
-        grid-column: 1;
-        border-bottom: none;
-        text-align: left !important;
-      }
-
-      #lichTableBody td:nth-child(7)::before {
-        content: "Trạng thái";
-      }
-
-      #lichTableBody tr>td:nth-child(7) .status-text {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        min-height: 26px;
-        padding: 4px 7px;
-        font-size: 11px;
-      }
-
-      #lichTableBody tr>td:nth-child(7) .refund-status {
-        justify-content: flex-start !important;
-        text-align: left;
-      }
-
-      /* 12. Nút thao tác nằm bên phải hàng cuối */
-      #lichTableBody td:nth-child(8) {
-        display: flex;
-        grid-column: 2;
-        align-items: center;
-        justify-content: flex-end;
-        border-bottom: none;
-        background: #fff !important;
-      }
-
-      #lichTableBody td:nth-child(8)::before {
-        display: none;
-        content: none;
-      }
-
-      #lichTableBody .action-group {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 6px;
-        flex-wrap: wrap;
-        width: 100%;
-      }
-
-      #lichTableBody .action-group .btn,
-      #lichTableBody .action-menu-trigger {
-        width: auto;
-        flex-shrink: 0;
-        min-height: 34px;
-      }
-
-    }
-
-    /* Màn hình quá nhỏ: hai bộ lọc xếp dọc */
-    @media (max-width: 340px) {
-      .filter-bar {
-        grid-template-columns: 1fr;
+        submitBtn.innerHTML =
+          oldText;
       }
     }
+  );
+}
 
-    /* CĂN CHỈNH NÚT MODAL HỦY LỊCH */
-    #cancelModal .modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      flex-direction: row;
-      gap: 10px;
+// ===============================
+// KHỞI TẠO
+// ===============================
+
+document.addEventListener(
+  "DOMContentLoaded",
+  async () => {
+
+    await loadThongTinCaNhan();
+
+    // Chưa chọn cơ sở thì chưa cho chọn vaccine
+    selectLoaiVaccine.innerHTML =
+      `<option value="">-- Vui lòng chọn cơ sở trước --</option>`;
+
+    selectLoaiVaccine.disabled = true;
+
+    // Nếu HTML đã có sẵn cơ sở được chọn
+    // thì load vaccine của cơ sở đó
+    if (selectCoSoTiem.value) {
+      await loadVaccineOptions(
+        selectCoSoTiem.value
+      );
     }
-
-    #cancelModal .modal-footer .btn {
-      width: auto;
-      min-width: 80px;
-      min-height: 36px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    /* LỊCH TIÊM KHÁCH HÀNG - BỘ LỌC DESKTOP 35PX */
-    @media (min-width: 901px) {
-
-      .filter-bar .filter-group select,
-      .filter-bar .filter-group input {
-        height: 35px;
-        min-height: 35px;
-        padding: 0 10px;
-        border-radius: 8px;
-        font-size: 13px;
-        box-sizing: border-box;
-      }
-    }
-
-    /* Nút Đóng - Chi tiết lịch tiêm desktop */
-    @media (min-width: 901px) {
-      #detailModal .modal-footer .btn {
-        height: 35px;
-        min-height: 35px;
-        padding: 0 12px;
-        font-size: 13px;
-        font-weight: 600;
-        border-radius: 8px;
-        line-height: 1;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <div class="page">
-
-    <!-- DANH SÁCH LỊCH TIÊM -->
-    <div class="card">
-
-      <!-- BỘ LỌC -->
-      <div class="filter-bar">
-        <div class="filter-group">
-          <label for="filterTrangThai">Trạng thái</label>
-          <select id="filterTrangThai">
-            <option value="">Tất cả trạng thái</option>
-            <option value="CHO_DUYET">Chờ duyệt</option>
-            <option value="DA_DUYET">Đã duyệt</option>
-            <option value="DA_TIEM">Đã tiêm</option>
-            <option value="DA_HUY">Đã hủy</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="filterNgay">Ngày tiêm</label>
-          <input type="date" id="filterNgay">
-        </div>
-      </div>
-
-      <!-- BẢNG LỊCH TIÊM: 8 CỘT -->
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>STT</th>
-              <th>Người được tiêm</th>
-              <th>Vaccine</th>
-              <th>Cơ sở</th>
-              <th>Ngày tiêm</th>
-              <th>Giờ tiêm</th>
-              <th>Trạng thái</th>
-              <th>Thao tác</th>
-            </tr>
-          </thead>
-          <tbody id="lichTableBody"></tbody>
-        </table>
-      </div>
-
-      <!-- KHÔNG CÓ DỮ LIỆU -->
-      <div class="empty-state" id="lichEmptyState" style="display: none;">
-        <span class="material-symbols-rounded">event_busy</span>
-        Không có lịch tiêm phù hợp.
-      </div>
-
-    </div>
-  </div>
-
-  <!-- MODAL CHI TIẾT LỊCH TIÊM -->
-  <div class="modal-overlay" id="detailModal">
-    <div class="modal-box">
-
-      <div class="modal-header">
-        <h3>Chi tiết lịch tiêm</h3>
-        <button type="button" class="modal-close" id="btnCloseDetailModal" aria-label="Đóng">
-          <span class="material-symbols-rounded">close</span>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="detail-grid">
-
-          <div class="detail-item">
-            <span class="detail-label">Người được tiêm</span>
-            <span class="detail-value" id="detailHoTen">—</span>
-          </div>
-
-          <div class="detail-item">
-            <span class="detail-label">Mối quan hệ</span>
-            <span class="detail-value" id="detailMoiQuanHe">—</span>
-          </div>
-
-          <div class="detail-item">
-            <span class="detail-label">Ngày sinh</span>
-            <span class="detail-value" id="detailNgaySinh">—</span>
-          </div>
-
-          <div class="detail-item">
-            <span class="detail-label">Giới tính</span>
-            <span class="detail-value" id="detailGioiTinh">—</span>
-          </div>
-
-          <div class="detail-item">
-            <span class="detail-label">Số điện thoại liên hệ</span>
-            <span class="detail-value" id="detailSoDienThoai">—</span>
-          </div>
-
-          <div class="detail-item">
-            <span class="detail-label">Email</span>
-            <span class="detail-value" id="detailEmail">—</span>
-          </div>
-
-          <div class="detail-item full">
-            <span class="detail-label">Vaccine</span>
-            <span class="detail-value" id="detailVaccine">—</span>
-          </div>
-
-          <div class="detail-item full">
-            <span class="detail-label">Cơ sở tiêm</span>
-            <span class="detail-value" id="detailCoSo">—</span>
-          </div>
-
-          <div class="detail-item">
-            <span class="detail-label">Ngày tiêm</span>
-            <span class="detail-value" id="detailNgayTiem">—</span>
-          </div>
-
-          <div class="detail-item">
-            <span class="detail-label">Giờ tiêm</span>
-            <span class="detail-value" id="detailGioTiem">—</span>
-          </div>
-
-          <div class="detail-item">
-            <span class="detail-label">Trạng thái lịch</span>
-            <span class="detail-value" id="detailTrangThai">—</span>
-          </div>
-
-          <div class="detail-item">
-            <span class="detail-label">Thanh toán</span>
-            <span class="detail-value" id="detailThanhToan">—</span>
-          </div>
-
-          <div class="detail-item full">
-            <span class="detail-label">Ghi chú</span>
-            <span class="detail-value" id="detailGhiChu">—</span>
-          </div>
-          <!-- LÝ DO HỦY LỊCH -->
-          <div class="detail-item full" id="detailCancelReasonGroup" style="display: none;">
-
-            <span class="detail-label">Lý do hủy lịch</span>
-            <span class="detail-value" id="detailCancelReason">—</span>
-          </div>
-
-          <!-- THÔNG TIN HOÀN TIỀN -->
-          <div class="detail-item full" id="detailRefundGroup" style="display: none;">
-
-            <span class="detail-label">Yêu cầu hoàn tiền</span>
-            <span class="detail-value" id="detailRefundStatus">—</span>
-
-            <span class="detail-label">Lý do yêu cầu</span>
-            <span class="detail-value" id="detailRefundReason">—</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="btnCloseDetail">
-          Đóng
-        </button>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- MODAL HỦY LỊCH / YÊU CẦU HOÀN TIỀN -->
-  <div class="modal-overlay" id="cancelModal">
-    <div class="modal-box">
-
-      <div class="modal-header">
-        <h3 id="cancelModalTitle">Hủy lịch tiêm</h3>
-        <button type="button" class="modal-close" id="btnCloseCancelModal" aria-label="Đóng">
-          <span class="material-symbols-rounded">close</span>
-        </button>
-      </div>
-
-      <div class="modal-body">
-
-        <input type="hidden" id="cancelLichTiemId">
-
-        <div class="cancel-warning" id="cancelWarning">
-          Bạn có chắc chắn muốn hủy lịch tiêm này?
-        </div>
-
-        <!-- THÔNG TIN LỊCH -->
-        <div class="payment-summary">
-
-          <div class="payment-summary-row">
-            <span>Người được tiêm</span>
-            <strong id="cancelHoTen">—</strong>
-          </div>
-
-          <div class="payment-summary-row">
-            <span>Vaccine</span>
-            <strong id="cancelVaccine">—</strong>
-          </div>
-
-          <div class="payment-summary-row">
-            <span>Ngày / Giờ</span>
-            <strong id="cancelNgayGio">—</strong>
-          </div>
-
-          <div class="payment-summary-row">
-            <span>Thanh toán</span>
-            <strong id="cancelThanhToan">—</strong>
-          </div>
-
-        </div>
-
-        <!-- LÝ DO HỦY -->
-        <div class="cancel-form-group" id="cancelReasonGroup">
-          <label for="cancelReason">Lý do hủy</label>
-
-          <textarea id="cancelReason" maxlength="500" placeholder="Nhập lý do hủy lịch..."></textarea>
-
-          <div class="cancel-form-hint" id="cancelReasonHint">
-            Tối đa 500 ký tự.
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" id="btnCancelClose">
-            Đóng
-          </button>
-
-          <button type="button" class="btn btn-danger" id="btnConfirmCancel">
-            Xác nhận hủy
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-
-    <script src="../../js/common/jwt-handler.js"></script>
-    <script src="../../js/khach-hang/lich-tiem.js"></script>
-
-</body>
-
-</html>
+  }
+);
