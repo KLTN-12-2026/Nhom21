@@ -1,0 +1,385 @@
+        .ai-chat-toggle {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0288d1, #26c6da);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(2, 136, 209, 0.35);
+            z-index: 9999;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .ai-chat-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(2, 136, 209, 0.45);
+        }
+
+        .ai-chat-box {
+            position: fixed;
+            right: 20px;
+            bottom: 88px;
+            width: 360px;
+            max-width: calc(100vw - 24px);
+            height: 520px;
+            max-height: calc(100vh - 120px);
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            z-index: 9999;
+            border: 1px solid #dbeafe;
+        }
+
+        .ai-chat-box.show {
+            display: flex;
+        }
+
+        .ai-chat-header {
+            background: linear-gradient(135deg, #0288d1, #03a9f4);
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ai-chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .ai-chat-title {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .ai-chat-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .ai-chat-close {
+            border: none;
+            background: transparent;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .ai-chat-body {
+            flex: 1;
+            padding: 14px;
+            overflow-y: auto;
+            background: #f8fbff;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ai-message {
+            max-width: 85%;
+            padding: 10px 12px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .ai-message-bot {
+            align-self: flex-start;
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #dbeafe;
+            border-bottom-left-radius: 6px;
+        }
+
+        .ai-message-user {
+            align-self: flex-end;
+            background: #0288d1;
+            color: #fff;
+            border-bottom-right-radius: 6px;
+        }
+
+        .ai-chat-suggestions {
+            display: flex;
+            gap: 8px;
+            padding: 10px 12px 0;
+            flex-wrap: wrap;
+            background: #fff;
+        }
+
+        .ai-suggestion-btn {
+            border: 1px solid #b6e0fb;
+            background: #f0f9ff;
+            color: #0369a1;
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .ai-suggestion-btn:hover {
+            background: #e0f2fe;
+        }
+
+        .ai-chat-input-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: 12px;
+            border-top: 1px solid #e2e8f0;
+            background: #fff;
+        }
+
+        .ai-chat-input {
+            flex: 1;
+            min-width: 0;
+
+            min-height: 42px;
+            height: 42px;
+            max-height: 90px;
+
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+
+            padding: 11px 14px;
+
+            font-size: 13px;
+            line-height: 20px;
+            font-family: inherit;
+
+            outline: none;
+            resize: none;
+
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            overflow-wrap: anywhere;
+
+            box-sizing: border-box;
+        }
+
+        .ai-chat-input::-webkit-scrollbar {
+            display: none;
+        }
+
+        .ai-chat-input:focus {
+            border-color: #0288d1;
+            box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.12);
+        }
+
+        .ai-chat-send {
+            border: none;
+            background: #0288d1;
+            color: #fff;
+            border-radius: 999px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            min-height: 42px;
+        }
+
+        .ai-chat-send:hover {
+            background: #0277bd;
+        }
+
+        /* =====================================================
+   NÂNG CẤP GIAO DIỆN TIN NHẮN VAX AI
+===================================================== */
+
+        /* Khung chứa tin nhắn */
+        .ai-message-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        /* Tin nhắn chatbot */
+        .ai-message-row-bot {
+            justify-content: flex-start;
+        }
+
+        /* Tin nhắn khách hàng */
+        .ai-message-row-user {
+            justify-content: flex-end;
+        }
+
+        /* Avatar chatbot */
+        .ai-message-avatar {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+
+            border-radius: 50%;
+
+            background: linear-gradient(135deg,
+                    #0288d1,
+                    #26c6da);
+
+            color: #fff;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 16px;
+            font-weight: 600;
+
+            overflow: hidden;
+            flex-shrink: 0;
+
+            box-shadow: 0 2px 6px rgba(2, 136, 209, 0.15);
+        }
+
+        /* Biểu tượng bên trong avatar */
+        .ai-message-avatar-icon {
+            width: 100%;
+            height: 100%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 16px;
+        }
+
+        /* Nếu avatar sử dụng ảnh logo */
+        .ai-message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        /* Khung nội dung tin nhắn */
+        .ai-message-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+
+            max-width: calc(100% - 40px);
+            min-width: 0;
+        }
+
+        /* Giới hạn chiều rộng tin nhắn khách hàng */
+        .ai-message-row-user .ai-message-wrapper {
+            max-width: 85%;
+        }
+
+        /* Tên chatbot */
+        .ai-message-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            padding-left: 4px;
+        }
+
+        /* Điều chỉnh bong bóng tin nhắn */
+        .ai-message-row .ai-message {
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow-wrap: anywhere;
+        }
+
+        /* Bong bóng chatbot */
+        .ai-message-row .ai-message-bot {
+            background: #ffffff;
+            color: #334155;
+            border: 1px solid #dbeafe;
+            border-radius: 16px 16px 16px 5px;
+        }
+
+        /* Bong bóng khách hàng */
+        .ai-message-row .ai-message-user {
+            background: #0288d1;
+            color: #ffffff;
+            border-radius: 16px 16px 5px 16px;
+        }
+
+        /* Nội dung trạng thái chờ */
+        .ai-message-loading {
+            color: #64748b !important;
+            font-size: 12px;
+        }
+
+        /* Khung ba dấu chấm */
+        .ai-typing-dots {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 8px;
+            height: 12px;
+        }
+
+        /* Từng dấu chấm */
+        .ai-typing-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #0288d1;
+
+            animation: aiTypingBounce 1.2s infinite ease-in-out;
+        }
+
+        .ai-typing-dots span:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .ai-typing-dots span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        /* Hiệu ứng chuyển động */
+        @keyframes aiTypingBounce {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+
+            30% {
+                transform: translateY(-4px);
+                opacity: 1;
+            }
+        }
+
+        /* Hỗ trợ người dùng hạn chế chuyển động */
+        @media (prefers-reduced-motion: reduce) {
+            .ai-typing-dots span {
+                animation: none;
+                opacity: 1;
+            }
+        }

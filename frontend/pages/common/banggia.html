@@ -187,105 +187,197 @@
       text-align: center;
     }
 
-    /* =========================
-           RESPONSIVE
-        ========================= */
 
-    @media (max-width: 900px) {
-      .page-header h1 {
-        font-size: 24px;
-      }
+    /* =========================================
+   BẢNG GIÁ VAX AI - RESPONSIVE
+   ========================================= */
 
-      .table-toolbar {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-
-    /* Bảng giá vừa khung, không cuộn ngang */
-    .price-table {
-      width: 100%;
-      min-width: 0;
-      table-layout: fixed;
-      border-collapse: collapse;
-    }
-
-    /* Nội dung tự xuống dòng */
-    .price-table th,
-    .price-table td {
-      padding: 12px 8px;
-      white-space: normal;
-      overflow-wrap: break-word;
-      word-break: normal;
-      vertical-align: middle;
-    }
-
-    /* Điều chỉnh độ rộng 7 cột */
-    .price-table th:nth-child(1) {
-      width: 5%;
-    }
-
-    .price-table th:nth-child(2) {
-      width: 23%;
-    }
-
-    .price-table th:nth-child(3) {
-      width: 17%;
-    }
-
-    .price-table th:nth-child(4) {
-      width: 11%;
-    }
-
-    .price-table th:nth-child(5) {
-      width: 15%;
-    }
-
-    .price-table th:nth-child(6) {
-      width: 15%;
-    }
-
-    .price-table th:nth-child(7) {
-      width: 14%;
-    }
-
-    /* Trạng thái không bị cắt chữ */
-    .price-table td:last-child {
-      text-align: center;
-      font-size: 13px;
-    }
-
-    /* Bo tròn toàn bộ bảng giá */
+    /* DESKTOP: giữ bảng 7 cột */
     .table-wrap {
-      border-radius: 12px;
+      width: 100%;
       overflow: hidden;
+      border-radius: 12px;
     }
 
-    /* Giữ bảng vừa khung */
     .price-table {
       width: 100%;
+      min-width: 850px;
+      table-layout: auto;
       border-collapse: separate;
       border-spacing: 0;
     }
 
-    /* Bo góc trên bên trái */
+    /* Bo góc bảng */
     .price-table thead tr:first-child th:first-child {
       border-top-left-radius: 12px;
     }
 
-    /* Bo góc trên bên phải */
     .price-table thead tr:first-child th:last-child {
       border-top-right-radius: 12px;
     }
 
-    /* Bo góc dưới bên trái */
     .price-table tbody tr:last-child td:first-child {
       border-bottom-left-radius: 12px;
     }
 
-    /* Bo góc dưới bên phải */
     .price-table tbody tr:last-child td:last-child {
       border-bottom-right-radius: 12px;
+    }
+
+    /* TABLET */
+    @media (max-width: 900px) {
+      .page-header {
+        margin-top: 20px;
+        padding: 0 16px;
+      }
+
+      .page-header h1 {
+        font-size: 24px;
+      }
+
+      .section {
+        padding: 0 16px;
+        margin-top: 18px;
+      }
+
+      .table-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+      }
+    }
+
+    /* MOBILE */
+    @media (max-width: 600px) {
+      .page-header {
+        margin: 18px auto 12px;
+        padding: 0 14px;
+      }
+
+      .breadcrumb {
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+
+      .page-header h1 {
+        font-size: 22px;
+        line-height: 1.3;
+        margin-bottom: 8px;
+      }
+
+      .page-header p {
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .section {
+        padding: 0 14px;
+        margin: 16px auto 28px;
+      }
+
+      .table-toolbar {
+        margin-bottom: 12px;
+      }
+
+      .sort-box {
+        width: 100%;
+        min-height: 42px;
+        font-size: 14px;
+      }
+
+
+      /* MOBILE: giữ nguyên 7 cột, thu nhỏ vừa màn hình */
+      .table-wrap {
+        width: 100%;
+        overflow: hidden;
+        border: 1px solid #d6e4f0;
+        border-radius: 8px;
+      }
+
+      .price-table {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-size: 8px;
+      }
+
+      .price-table th,
+      .price-table td {
+        padding: 6px 2px;
+        font-size: 8px;
+        line-height: 1.3;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+      }
+
+      .price-table td:nth-child(1),
+      .price-table td:nth-child(4),
+      .price-table td:nth-child(5),
+      .price-table td:nth-child(6),
+      .price-table td:nth-child(7) {
+        white-space: normal;
+      }
+
+      /* Giữ tỷ lệ 7 cột như desktop */
+      .price-table th:nth-child(1) {
+        width: 5%;
+      }
+
+      .price-table th:nth-child(2) {
+        width: 20%;
+      }
+
+      .price-table th:nth-child(3) {
+        width: 19%;
+      }
+
+      .price-table th:nth-child(4) {
+        width: 13%;
+      }
+
+      .price-table th:nth-child(5) {
+        width: 15%;
+      }
+
+      .price-table th:nth-child(6) {
+        width: 15%;
+      }
+
+      .price-table th:nth-child(7) {
+        width: 13%;
+      }
+
+
+      .note-box {
+        margin-top: 14px;
+        padding: 12px;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .footer {
+        margin-top: 28px;
+        padding: 20px 14px;
+        font-size: 12px;
+        line-height: 1.8;
+      }
+    }
+
+    /* Hướng dẫn vuốt ngang chỉ hiển thị trên mobile */
+    .mobile-table-hint {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .mobile-table-hint {
+        display: block;
+        margin: 0 0 10px;
+        font-size: 12px;
+        color: #607d8b;
+        text-align: center;
+      }
     }
   </style>
 </head>
@@ -321,22 +413,22 @@
     ========================= -->
   <div class="section">
 
+    <div class="table-toolbar">
+
+
+
+      <select class="sort-box" id="sortSelect">
+        <option value="">Sắp xếp theo</option>
+        <option value="name-asc">Tên vắc xin A-Z</option>
+        <option value="price-asc">Giá tăng dần</option>
+        <option value="price-desc">Giá giảm dần</option>
+
+      </select>
+
+    </div>
+    <!-- BẢNG GIÁ -->
     <div class="table-wrap">
 
-      <div class="table-toolbar">
-
-
-
-        <select class="sort-box" id="sortSelect">
-          <option value="">Sắp xếp theo</option>
-          <option value="name-asc">Tên vắc xin A-Z</option>
-          <option value="price-asc">Giá tăng dần</option>
-          <option value="price-desc">Giá giảm dần</option>
-        </select>
-
-      </div>
-
-      <!-- BẢNG GIÁ -->
       <table class="price-table" id="priceTable">
 
         <thead>

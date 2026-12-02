@@ -68,10 +68,6 @@
       line-height: 1.5;
     }
 
-    #btnOpenAdd {
-      margin-left: auto;
-    }
-
     /* =========================
        CARD
     ========================= */
@@ -87,12 +83,13 @@
     /* =========================
        FILTER
     ========================= */
-
     .filters {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px 16px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: end;
     }
+
 
     .filter-group {
       display: flex;
@@ -106,10 +103,14 @@
       color: #01579b;
     }
 
+
+
     .filter-group select,
     .filter-group input {
       width: 100%;
-      padding: 9px 10px;
+      height: 35px;
+      min-width: 0;
+      padding: 0 10px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
       font-size: 13px;
@@ -158,6 +159,31 @@
     .btn-primary {
       background: #0288d1;
       color: #fff;
+    }
+
+    /* THÊM TÀI KHOẢN - ĐỒNG BỘ VỚI BỘ LỌC */
+    #btnOpenAdd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+
+      width: auto;
+      height: 35px;
+      min-height: 35px;
+      padding: 0 12px;
+      margin: 0;
+
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    #btnOpenAdd .material-symbols-rounded {
+      font-size: 18px;
+      line-height: 1;
     }
 
     .btn-primary:hover {
@@ -241,23 +267,43 @@
        STATUS
     ========================= */
 
+    /* =====================================
+   VAX AI - TRẠNG THÁI PASTEL NHẸ
+   ===================================== */
+
     .status-badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+
+      padding: 6px 10px;
+      min-height: 30px;
+
+      border-radius: 8px;
+      border: none;
+
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
+      line-height: 1.2;
       white-space: nowrap;
     }
 
+    /* Tài khoản hoạt động */
     .status-active {
-      background: #d4edda;
-      color: #155724;
+      background: #ECFDF3;
+      color: #15803D;
     }
 
+    /* Tài khoản đã khóa */
     .status-locked {
-      background: #f8d7da;
-      color: #721c24;
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+
+    .status-badge .material-symbols-rounded {
+      font-size: 17px;
+      line-height: 1;
     }
 
     /* =========================
@@ -360,6 +406,12 @@
 
     .action-dropdown.show {
       display: block;
+    }
+
+    /* Menu mở lên trên khi không đủ chỗ phía dưới */
+    .action-dropdown.open-up {
+      top: auto;
+      bottom: calc(100% + 6px);
     }
 
     /* Item trong menu */
@@ -593,6 +645,225 @@
 
       flex-wrap: wrap;
     }
+
+    /* TABLET */
+    @media (min-width: 601px) and (max-width: 1000px) {
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      #btnOpenAdd {
+        grid-column: 1 / -1;
+        justify-self: end;
+      }
+    }
+
+    /* MOBILE */
+    @media (max-width: 600px) {
+      .filters {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      #btnOpenAdd {
+        width: 100%;
+        grid-column: auto;
+        min-height: 40px;
+      }
+    }
+
+    /* ==========================================
+   QUẢN LÝ TÀI KHOẢN - MOBILE
+   Chỉ áp dụng màn hình <= 600px
+========================================== */
+
+    @media (max-width: 600px) {
+
+      /* Khung chứa danh sách */
+      .table-wrap {
+        width: 100%;
+        overflow: visible;
+        border: none;
+        background: transparent;
+      }
+
+      .table-wrap table,
+      .table-wrap tbody {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      .table-wrap thead {
+        display: none !important;
+      }
+
+      #usersBody {
+        display: flex !important;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+      }
+
+      /* Mỗi tài khoản thành một thẻ */
+      #usersBody tr {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        min-width: 0;
+
+        border: 1px solid #dbeafe;
+        border-radius: 10px;
+        background: #ffffff;
+
+        overflow: visible;
+      }
+
+      /* Định dạng ô thông tin */
+      #usersBody td {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0;
+        padding: 8px 10px !important;
+
+        border: none !important;
+        border-bottom: 1px solid #eef2f7 !important;
+
+        background: transparent !important;
+        font-size: 12px;
+        line-height: 1.4;
+        text-align: left !important;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      /* Nhãn từng trường */
+      #usersBody td::before {
+        display: block;
+        margin-bottom: 3px;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      /* Ẩn số thứ tự */
+      #usersBody td:nth-child(1):not([colspan]) {
+        display: none !important;
+      }
+
+      /* Tên đăng nhập */
+      #usersBody td:nth-child(2) {
+        grid-column: 1 / -1;
+        padding: 10px 12px !important;
+        background: #f0f9ff !important;
+        color: #0277bd;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 10px 10px 0 0;
+      }
+
+      #usersBody td:nth-child(2)::before {
+        content: "TÊN ĐĂNG NHẬP";
+      }
+
+      /* Vai trò - cột trái */
+      #usersBody td:nth-child(3) {
+        grid-column: 1;
+      }
+
+      #usersBody td:nth-child(3)::before {
+        content: "VAI TRÒ";
+      }
+
+      /* Cơ sở - cột phải */
+      #usersBody td:nth-child(4) {
+        grid-column: 2;
+      }
+
+      #usersBody td:nth-child(4)::before {
+        content: "CƠ SỞ LÀM VIỆC";
+      }
+
+      /* Trạng thái */
+      #usersBody td:nth-child(5) {
+        grid-column: 1 / -1;
+      }
+
+      #usersBody td:nth-child(5)::before {
+        content: "TRẠNG THÁI";
+      }
+
+      #usersBody .status-badge {
+        min-height: 24px;
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      /* Khu vực thao tác */
+      #usersBody td:nth-child(6) {
+        grid-column: 1 / -1;
+        padding: 8px 10px !important;
+        border-bottom: none !important;
+      }
+
+      #usersBody td:nth-child(6)::before {
+        display: none;
+      }
+
+      #usersBody .action-wrap {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: nowrap !important;
+        gap: 8px;
+        width: 100%;
+      }
+
+      /* Nút Sửa */
+      #usersBody .btn-edit-user {
+        display: inline-flex;
+        flex: 1 1 auto;
+        width: auto !important;
+        min-width: 0;
+        height: 35px;
+        min-height: 35px;
+        padding: 0 10px;
+        font-size: 12px;
+      }
+
+      /* Nút quản lý tài khoản */
+      #usersBody .action-menu {
+        display: inline-flex;
+        flex: 0 0 auto;
+        width: auto;
+      }
+
+      #usersBody .btn-more {
+        flex: 0 0 38px;
+        width: 38px;
+        height: 35px;
+        min-height: 35px;
+        padding: 0;
+      }
+
+      /* Dòng thông báo khi không có dữ liệu */
+      #usersBody tr:has(td[colspan]) {
+        display: block !important;
+      }
+
+      #usersBody td[colspan] {
+        display: block !important;
+        width: 100%;
+        padding: 16px 10px !important;
+        text-align: center !important;
+      }
+
+      #usersBody td[colspan]::before {
+        display: none;
+      }
+    }
   </style>
 </head>
 
@@ -600,34 +871,6 @@
 <body>
 
   <div class="page">
-
-    <!-- =========================
-         HEADER
-    ========================== -->
-
-    <div class="page-header">
-
-      <div class="page-title-row">
-
-        <!--
-          Nếu dashboard cha đã có tiêu đề "Quản lý tài khoản"
-          thì có thể để trống phần title tại đây.
-        -->
-
-        <button class="btn btn-primary" type="button" id="btnOpenAdd">
-
-          <span class="material-symbols-rounded">
-            person_add
-          </span>
-
-          <span>Thêm tài khoản</span>
-
-        </button>
-
-      </div>
-
-    </div>
-
 
     <!-- =========================
          FILTER
@@ -672,13 +915,20 @@
             Tìm tên đăng nhập
           </label>
 
+
           <input id="keyword" type="text" placeholder="Nhập tên đăng nhập..." maxlength="30" />
 
         </div>
 
-      </div>
+        <!-- NÚT THÊM TÀI KHOẢN CÙNG HÀNG BỘ LỌC -->
+        <button class="btn btn-primary" type="button" id="btnOpenAdd">
+          <span class="material-symbols-rounded">person_add</span>
+          <span>Thêm tài khoản</span>
+        </button>
 
+      </div>
     </div>
+
 
 
     <!-- =========================
@@ -690,11 +940,8 @@
       <div class="table-wrap">
 
         <table>
-
           <thead>
-
             <tr>
-
               <th style="width: 70px;">
                 STT
               </th>
@@ -718,11 +965,8 @@
               <th style="width: 150px;">
                 Hành động
               </th>
-
             </tr>
-
           </thead>
-
 
           <tbody id="usersBody">
 
@@ -777,15 +1021,10 @@
           </span>
 
         </button>
-
       </div>
 
-
       <!-- ID -->
-
       <input type="hidden" id="accountId" />
-
-
       <!-- FORM -->
 
       <div class="form-grid">
@@ -820,10 +1059,7 @@
 
           <div class="error-message" data-for="accountPassword">
           </div>
-
         </div>
-
-
         <!-- VAI TRÒ -->
 
         <div class="form-group">
@@ -894,14 +1130,10 @@
 
           <div class="error-message" data-for="accountStatus">
           </div>
-
         </div>
-
       </div>
 
-
       <!-- BUTTONS -->
-
       <div class="modal-actions">
 
         <button class="btn btn-outline" type="button" id="btnCloseModalBottom">
@@ -911,7 +1143,6 @@
           </span>
 
           <span>Hủy</span>
-
         </button>
 
 
@@ -924,11 +1155,8 @@
           <span>Lưu tài khoản</span>
 
         </button>
-
       </div>
-
     </div>
-
   </div>
 
 
