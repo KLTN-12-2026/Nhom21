@@ -44,7 +44,6 @@ const editModal = document.getElementById("editVaccineModal");
 const vaccineForm = document.getElementById("vaccineForm");
 const editVaccineForm = document.getElementById("editVaccineForm");
 
-
 const tenVaccineInput = document.getElementById("ten_vaccine");
 const phongBenhInput = document.getElementById("phong_benh");
 const loaiDoiTuongInput = document.getElementById("loai_doi_tuong");
@@ -670,7 +669,6 @@ function dongModalThemVaccine() {
 }
 
 
-
 function moModalCapNhat(id) {
   const vaccine = danhSachVaccine.find(
     item => Number(item.id) === Number(id)
@@ -843,6 +841,7 @@ function renderVaccines(data) {
 }
 
 
+
 function locDanhSachVaccine() {
   const keyword = searchVaccine.value
     .trim()
@@ -879,6 +878,7 @@ function locDanhSachVaccine() {
 
   renderVaccines(filtered);
 }
+
 
 
 async function loadVaccines() {
@@ -1189,6 +1189,7 @@ document.addEventListener("keydown", event => {
 });
 
 
+
 [
   tenVaccineInput,
   phongBenhInput,
@@ -1207,7 +1208,6 @@ document.addEventListener("keydown", event => {
 });
 
 
-// Select đối tượng
 [
   loaiDoiTuongInput,
   editLoaiDoiTuongInput

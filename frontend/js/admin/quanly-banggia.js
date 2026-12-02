@@ -1,9 +1,6 @@
 const API_PRICE = "http://localhost:3000/api/prices";
 const API_VACCINE = "http://localhost:3000/api/vaccine";
 
-// ======================================================
-// KIỂM TRA ĐĂNG NHẬP + QUYỀN ADMIN
-// ======================================================
 
 const user = JSON.parse(localStorage.getItem("user"));
 const token = localStorage.getItem("token");
@@ -20,9 +17,7 @@ if (!user || !token) {
   ).href;
 }
 
-// ======================================================
-// DOM
-// ======================================================
+
 
 const tbody = document.querySelector("#priceTable tbody");
 const vaccineSelect = document.getElementById("vaccine_id");
@@ -31,9 +26,7 @@ const giaUuDaiInput = document.getElementById("gia_uu_dai");
 
 let toastTimer;
 
-// ======================================================
-// HÀM DÙNG CHUNG
-// ======================================================
+
 
 function isEmpty(value) {
   return (
@@ -89,9 +82,7 @@ function showToast(message, type = "success") {
   alert(message);
 }
 
-// ======================================================
-// VALIDATE GIÁ
-// ======================================================
+
 
 function validatePricePayload(payload) {
   if (
@@ -129,9 +120,7 @@ function validatePricePayload(payload) {
   return "";
 }
 
-// ======================================================
-// LOAD VACCINE VÀO SELECT THÊM GIÁ
-// ======================================================
+
 
 async function loadVaccinesToSelect() {
   try {
@@ -156,17 +145,7 @@ async function loadVaccinesToSelect() {
     const vaccines = await vaccineRes.json();
     const prices = await priceRes.json();
 
-    /*
-      API /prices của Admin trả giá gần nhất
-      của từng vaccine.
 
-      Những vaccine đã từng có giá sẽ không
-      xuất hiện trong form "Thêm bảng giá".
-
-      Nếu vaccine từng NGUNG rồi kích hoạt lại,
-      Admin sử dụng nút "Đổi giá" trên bảng
-      để tạo giá DANG_AP_DUNG mới.
-    */
 
     const vaccineDaCoGia = new Set(
       prices.map((item) =>
@@ -178,15 +157,13 @@ async function loadVaccinesToSelect() {
       `<option value="">Chọn vaccine</option>`;
 
     vaccines.forEach((item) => {
-      // Vaccine đã từng có giá
-      // -> không thêm giá lần đầu nữa
+     
       if (
         vaccineDaCoGia.has(Number(item.id))
       ) {
         return;
       }
 
-      // Vaccine NGUNG không được thêm giá
       if (item.trang_thai === "NGUNG") {
         return;
       }
@@ -209,9 +186,7 @@ async function loadVaccinesToSelect() {
   }
 }
 
-// ======================================================
-// LOAD BẢNG GIÁ ADMIN
-// ======================================================
+
 
 async function loadBangGia() {
   try {
@@ -245,6 +220,7 @@ async function loadBangGia() {
 
     data.forEach((item, index) => {
       const tr = document.createElement("tr");
+
 
 
       tr.innerHTML = `
@@ -327,9 +303,6 @@ async function loadBangGia() {
   }
 }
 
-// ======================================================
-// THÊM BẢNG GIÁ
-// ======================================================
 
 async function themBangGia() {
   const payload = {
@@ -405,9 +378,6 @@ async function themBangGia() {
   }
 }
 
-// ======================================================
-// MỞ MODAL ĐỔI GIÁ
-// ======================================================
 
 function moDoiGia(
   id,
@@ -417,7 +387,7 @@ function moDoiGia(
   encodedTenVaccine,
   trangThaiVaccine
 ) {
-
+ 
 
   if (trangThaiVaccine === "NGUNG") {
     alert(
@@ -467,9 +437,7 @@ function moDoiGia(
   ).classList.add("show");
 }
 
-// ======================================================
-// ĐÓNG MODAL ĐỔI GIÁ
-// ======================================================
+
 
 function dongModalDoiGia() {
   document.getElementById(
@@ -493,9 +461,7 @@ function dongModalDoiGia() {
   ).value = "";
 }
 
-// ======================================================
-// XÁC NHẬN ĐỔI GIÁ
-// ======================================================
+
 
 async function xacNhanDoiGia() {
   const id = Number(
@@ -594,9 +560,7 @@ async function xacNhanDoiGia() {
   }
 }
 
-// ======================================================
-// XEM LỊCH SỬ GIÁ
-// ======================================================
+
 
 async function xemLichSuGia(
   vaccineId,
@@ -733,9 +697,7 @@ async function xemLichSuGia(
   }
 }
 
-// ======================================================
-// ĐÓNG MODAL LỊCH SỬ
-// ======================================================
+
 
 function dongModalLichSuGia() {
   document.getElementById(
@@ -743,9 +705,7 @@ function dongModalLichSuGia() {
   ).classList.remove("show");
 }
 
-// ======================================================
-// RELOAD KHI QUAY LẠI TAB
-// ======================================================
+
 
 window.addEventListener(
   "focus",
@@ -765,9 +725,7 @@ document.addEventListener(
   }
 );
 
-// ======================================================
-// GLOBAL FUNCTIONS
-// ======================================================
+
 
 window.themBangGia =
   themBangGia;
@@ -787,9 +745,7 @@ window.xemLichSuGia =
 window.dongModalLichSuGia =
   dongModalLichSuGia;
 
-// ======================================================
-// INIT
-// ======================================================
+
 
 async function initPage() {
   await loadVaccinesToSelect();

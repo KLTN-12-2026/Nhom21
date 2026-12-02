@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Thanh toán lịch tiêm</title>
+
+    <link rel="stylesheet" href="../../css/style.css" />
+    <link rel="stylesheet" href="../../css/mobile.css" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: transparent;
+            color: #1f2937;
+        }
+
+        .page {
+            width: 100%;
+            padding: 0;
+        }
+
+        /* =========================================
+       CARD CHÍNH
+    ========================================= */
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        /* =========================================
+       BỘ LỌC
+    ========================================= */
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .filter-group label {
+            font-weight: 700;
+            color: #0077bd;
+            font-size: 13px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            height: 35px;
+            padding: 0 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            color: #1f2937;
+            background: #ffffff;
+            outline: none;
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            border-color: #0288d1;
+            box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.12);
+        }
+
+        /* =========================================
+       BUTTON CHUNG
+    ========================================= */
+
+        .btn {
+            min-height: 40px;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+
+            text-decoration: none;
+            white-space: nowrap;
+
+            transition:
+                background 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.15s ease;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn .material-symbols-rounded {
+            font-size: 20px;
+        }
+
+        .btn-primary {
+            background: #0288d1;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #0277bd;
+            box-shadow: 0 4px 12px rgba(2, 119, 189, 0.18);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e2e8f0;
+        }
+
+        .btn-detail {
+            min-height: 34px;
+            padding: 6px 12px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            border-radius: 9px;
+        }
+
+        .btn-detail:hover {
+            background: #bae6fd;
+        }
+
+        .btn-payment {
+            min-height: 34px;
+            padding: 6px 12px;
+            background: #0288d1;
+            color: #ffffff;
+            border-radius: 9px;
+        }
+
+        .btn-payment:hover:not(:disabled) {
+            background: #0277bd;
+        }
+
+        .btn-retry {
+            min-height: 34px;
+            padding: 6px 12px;
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #fed7aa;
+            border-radius: 9px;
+        }
+
+        .btn-retry:hover:not(:disabled) {
+            background: #ffedd5;
+        }
+
+        /* =========================================
+       TABLE
+    ========================================= */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #dbe5ee;
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            padding: 12px 9px;
+            background: #0288d1;
+            color: #ffffff;
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            white-space: nowrap;
+            font-weight: 700;
+        }
+
+        th:last-child {
+            border-right: none;
+        }
+
+        td {
+            padding: 11px 9px;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            background: #ffffff;
+            vertical-align: middle;
+            color: #334155;
+        }
+
+        td:last-child {
+            border-right: none;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        tbody tr:hover td {
+            background: #f0f9ff;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .action-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: nowrap;
+        }
+
+        .action-group>.btn {
+            height: 34px;
+            min-height: 34px;
+            max-height: 34px;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            line-height: 1;
+        }
+
+        /* =========================================
+   BADGE THANH TOÁN - ĐỒNG BỘ LỊCH TIÊM
+   ========================================= */
+
+        .payment-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+
+            min-height: 30px;
+            padding: 6px 10px;
+
+            border-radius: 8px;
+            border: none;
+
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.3;
+
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        /* =========================================
+   MÀU TRẠNG THÁI THANH TOÁN - PASTEL
+   ĐỒNG BỘ VỚI TRANG LỊCH TIÊM
+   ========================================= */
+
+        /* Chưa thanh toán - Vàng pastel */
+        .payment-badge.payment-unpaid {
+            background-color: #FFFBEB;
+            color: #92400E;
+        }
+
+        /* Chờ thanh toán - Xanh dương pastel */
+        .payment-badge.payment-cash {
+            background-color: #EFF6FF;
+            color: #1D4ED8;
+        }
+
+        /* Đã thanh toán - Xanh lá pastel */
+        .payment-badge.payment-paid {
+            background-color: #ECFDF3;
+            color: #15803D;
+        }
+
+        /* Thanh toán thất bại - Đỏ pastel */
+        .payment-badge.payment-failed {
+            background-color: #FEF2F2;
+            color: #B91C1C;
+        }
+
+        /* Đã hoàn tiền - Xám pastel */
+        .payment-badge.payment-refund {
+            background-color: #F1F5F9;
+            color: #475569;
+        }
+
+        /* =========================================
+       EMPTY STATE
+    ========================================= */
+
+        .empty-state {
+            padding: 32px 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .empty-state .material-symbols-rounded {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 36px;
+            color: #94a3b8;
+        }
+
+        /* =========================================
+       MODAL OVERLAY
+    ========================================= */
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(15, 23, 42, 0.52);
+            z-index: 9999;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        /* =========================================
+       MODAL BOX
+    ========================================= */
+
+        .modal-box {
+            width: 100%;
+            max-width: 620px;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow:
+                0 24px 60px rgba(15, 23, 42, 0.24),
+                0 8px 20px rgba(15, 23, 42, 0.08);
+        }
+
+        .modal-header {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 64px;
+            padding: 16px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #075985;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .modal-close {
+            width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .modal-close .material-symbols-rounded {
+            font-size: 22px;
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-footer {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 20px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* =========================================
+       CHI TIẾT THANH TOÁN
+    ========================================= */
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .detail-item.full {
+            grid-column: 1 / -1;
+        }
+
+        .detail-label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+
+        .detail-value {
+            color: #334155;
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        /* =========================================
+       MODAL THANH TOÁN VNPAY
+    ========================================= */
+
+        .payment-summary {
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+
+        .payment-summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        .payment-summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .payment-summary-row span {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .payment-summary-row strong {
+            color: #1f2937;
+            text-align: right;
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        .payment-summary-row .payment-amount {
+            color: #0288d1;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .payment-title {
+            margin-bottom: 12px;
+            color: #075985;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border: 1px solid #dbe5ee;
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .payment-option input {
+            margin-top: 3px;
+            width: 17px;
+            height: 17px;
+            accent-color: #0288d1;
+        }
+
+        .payment-option-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .payment-option-content strong {
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .payment-option-content span {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .payment-note {
+            margin: 12px 0;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* =========================================
+       RESPONSIVE
+    ========================================= */
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 14px;
+            }
+
+            .modal-overlay {
+                padding: 12px;
+            }
+
+            .modal-box {
+                max-height: 92vh;
+                border-radius: 14px;
+            }
+
+            .modal-header {
+                padding: 14px 16px;
+            }
+
+            .modal-body {
+                padding: 16px;
+            }
+
+            .modal-footer {
+                padding: 12px 16px;
+                flex-direction: column-reverse;
+            }
+
+            .modal-footer .btn {
+                width: 100%;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-item.full {
+                grid-column: auto;
+            }
+
+            .payment-summary-row {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .payment-summary-row strong {
+                text-align: left;
+            }
+        }
+
+        /* =========================================
+   VAX AI - TRẠNG THÁI HOÀN TIỀN
+   TRANG THANH TOÁN KHÁCH HÀNG
+   ========================================= */
+
+        #thanhToanTableBody td:nth-child(7) {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        /* Trạng thái hoàn tiền - dòng phụ không nền */
+        #thanhToanTableBody .refund-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.4;
+            text-align: center;
+            background: transparent;
+        }
+
+        #thanhToanTableBody .refund-status .material-symbols-rounded {
+            font-size: 15px;
+            line-height: 1;
+        }
+
+        /* Đang chờ Admin xử lý */
+        #thanhToanTableBody .refund-pending {
+            color: #A16207;
+        }
+
+        /* Yêu cầu bị từ chối */
+        #thanhToanTableBody .refund-danger {
+            color: #B91C1C;
+        }
+
+        /* Thông tin hoàn tiền trong modal Chi tiết */
+        #detailRefundGroup {
+            gap: 7px;
+        }
+
+        #detailRefundReason {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+        }
+
+        #detailRefundStatus {
+            color: #A16207;
+            font-weight: 600;
+        }
+
+        /* =========================================
+   VAX AI - ĐỒNG BỘ BUTTON BẢNG THANH TOÁN
+   Theo mẫu Quản lý vaccine của Admin
+   ========================================= */
+
+        /* Kiểu nút chung trong bảng */
+        #thanhToanTableBody .action-group>.btn {
+            height: 36px;
+            min-height: 36px;
+            max-height: 36px;
+            padding: 7px 13px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #ffffff;
+            border-radius: 8px;
+
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+
+            box-sizing: border-box;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        /* Nút Chi tiết - Xanh dương */
+        #thanhToanTableBody .btn-detail {
+            background: #ffffff;
+            color: #0288d1;
+            border: 1px solid #0288d1;
+        }
+
+        #thanhToanTableBody .btn-detail:hover {
+            background: #e1f5fe;
+        }
+
+        /* Nút Thanh toán - Xanh dương */
+        #thanhToanTableBody .btn-payment {
+            background: #ffffff;
+            color: #0288d1;
+            border: 1px solid #0288d1;
+        }
+
+        #thanhToanTableBody .btn-payment:hover:not(:disabled) {
+            background: #e1f5fe;
+        }
+
+        #thanhToanTableBody .btn-retry {
+            background: #ffffff;
+            color: #e53935;
+            border: 1px solid #e53935;
+        }
+
+        #thanhToanTableBody .btn-retry:hover:not(:disabled) {
+            background: #ffebee;
+        }
+
+        /* Khoảng cách nút */
+        #thanhToanTableBody .action-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+
+        /* =========================================
+   VAX AI - THANH TOÁN KHÁCH HÀNG MOBILE
+   GỌN GÀNG - KHÔNG CUỘN NGANG
+   DESKTOP GIỮ NGUYÊN
+========================================= */
+
+        @media (max-width: 600px) {
+
+            /* Khung chính */
+            .card {
+                padding: 12px;
+                margin-bottom: 10px;
+                border-radius: 10px;
+            }
+
+            /* Hai bộ lọc cạnh nhau */
+            .filter-bar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+
+            .filter-group {
+                min-width: 0;
+                gap: 5px;
+            }
+
+            .filter-group label {
+                font-size: 11px;
+                line-height: 1.4;
+            }
+
+            .filter-group select {
+                width: 100%;
+                min-width: 0;
+                height: 38px;
+                padding: 0 6px;
+                font-size: 11px;
+                border-radius: 8px;
+            }
+
+            /* Khung bảng */
+            .table-wrapper {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: hidden;
+                border: none;
+                background: transparent;
+            }
+
+            .table-wrapper table {
+                display: block;
+                width: 100%;
+                min-width: 0;
+                border: none;
+            }
+
+            .table-wrapper thead {
+                display: none;
+            }
+
+            #thanhToanTableBody {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+
+            /* Mỗi thanh toán là một thẻ */
+            #thanhToanTableBody tr {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0;
+                width: 100%;
+                min-width: 0;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+                background: #ffffff;
+                border: 1px solid #dbeafe;
+                border-radius: 10px;
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            }
+
+            /* Các ô thông tin */
+            #thanhToanTableBody td {
+                display: block !important;
+                width: 100%;
+                min-width: 0;
+                min-height: 0;
+                padding: 8px 10px !important;
+                border-right: none !important;
+                border-bottom: 1px solid #eef2f7 !important;
+                background: transparent !important;
+                text-align: left !important;
+                font-size: 12px;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+                white-space: normal;
+            }
+
+            /* Nhãn từng thông tin */
+            #thanhToanTableBody td::before {
+                display: block;
+                margin-bottom: 3px;
+                color: #64748b;
+                font-size: 10px;
+                font-weight: 600;
+                text-transform: uppercase;
+            }
+
+            /* Ẩn STT */
+            #thanhToanTableBody td:nth-child(1) {
+                display: none !important;
+            }
+
+            /* Người được tiêm: đầu thẻ */
+            #thanhToanTableBody td:nth-child(2) {
+                grid-column: 1 / -1;
+                padding: 10px 12px !important;
+                background: #f0f9ff !important;
+                color: #0369a1;
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+            #thanhToanTableBody td:nth-child(2)::before {
+                content: "Người được tiêm";
+            }
+
+            /* Vaccine: nguyên hàng */
+            #thanhToanTableBody td:nth-child(3) {
+                grid-column: 1 / -1;
+            }
+
+            #thanhToanTableBody td:nth-child(3)::before {
+                content: "Vaccine";
+            }
+
+            /* Ngày tiêm: cột trái */
+            #thanhToanTableBody td:nth-child(4) {
+                grid-column: 1;
+            }
+
+            #thanhToanTableBody td:nth-child(4)::before {
+                content: "Ngày tiêm";
+            }
+
+            /* Số tiền: cột phải */
+            #thanhToanTableBody td:nth-child(5) {
+                grid-column: 2;
+                color: #0277bd;
+                font-size: 14px;
+                font-weight: 700;
+            }
+
+            #thanhToanTableBody td:nth-child(5)::before {
+                content: "Số tiền";
+            }
+
+            /* Phương thức: nguyên hàng */
+            #thanhToanTableBody td:nth-child(6) {
+                grid-column: 1 / -1;
+            }
+
+            #thanhToanTableBody td:nth-child(6)::before {
+                content: "Phương thức";
+            }
+
+            /* Trạng thái: bên trái */
+            #thanhToanTableBody td:nth-child(7) {
+                grid-column: 1;
+                border-bottom: none !important;
+                align-self: center;
+                text-align: left !important;
+            }
+
+            #thanhToanTableBody td:nth-child(7)::before {
+                content: "Trạng thái";
+            }
+
+            /* Badge gọn */
+            #thanhToanTableBody .payment-badge {
+                min-height: 26px;
+                max-width: 100%;
+                padding: 4px 7px;
+                font-size: 10px;
+                line-height: 1.3;
+                white-space: normal;
+                text-align: center;
+            }
+
+            #thanhToanTableBody .refund-status {
+                justify-content: flex-start;
+                text-align: left;
+                font-size: 10px;
+            }
+
+            /* Thao tác: bên phải */
+            #thanhToanTableBody td:nth-child(8) {
+                display: flex !important;
+                grid-column: 2;
+                align-items: center;
+                justify-content: flex-end;
+                border-bottom: none !important;
+            }
+
+            #thanhToanTableBody td:nth-child(8)::before {
+                display: none;
+                content: none;
+            }
+
+            #thanhToanTableBody .action-group {
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+                gap: 6px;
+                flex-wrap: wrap;
+                width: 100%;
+            }
+
+            #thanhToanTableBody .action-group>.btn {
+                width: auto;
+                min-width: 0;
+                height: 34px;
+                min-height: 34px;
+                max-height: none;
+                padding: 5px 8px;
+                font-size: 11px;
+                line-height: 1.25;
+            }
+
+            /* Dòng thông báo không có dữ liệu */
+            #thanhToanTableBody tr:has(td[colspan]) {
+                display: block !important;
+            }
+
+            #thanhToanTableBody td[colspan] {
+                display: block !important;
+                width: 100%;
+                padding: 18px 10px !important;
+                text-align: center !important;
+            }
+
+            #thanhToanTableBody td[colspan]::before {
+                display: none;
+            }
+
+            /* Modal chi tiết và thanh toán */
+            .modal-overlay {
+                padding: 10px;
+            }
+
+            .modal-box {
+                max-height: 92dvh;
+            }
+
+            .modal-header {
+                min-height: 52px;
+                padding: 12px 14px;
+            }
+
+            .modal-body {
+                padding: 12px;
+            }
+
+            .detail-grid {
+                gap: 8px;
+            }
+
+            .detail-item {
+                padding: 10px;
+            }
+        }
+
+        /* Điện thoại quá hẹp */
+        @media (max-width: 340px) {
+            .filter-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =========================================
+   VAX AI - HAI BỘ LỌC THANH TOÁN MOBILE
+========================================= */
+
+        @media (max-width: 600px) {
+
+            .filter-bar {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                width: 100%;
+                margin-bottom: 12px;
+            }
+
+            .filter-bar .filter-group {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .filter-bar .filter-group label {
+                font-size: 11px;
+                line-height: 1.35;
+            }
+
+            .filter-bar .filter-group select {
+                width: 100%;
+                min-width: 0;
+                height: 38px;
+                padding: 0 4px;
+                font-size: 11px;
+            }
+        }
+
+        /* CHI TIẾT THANH TOÁN - NÚT ĐÓNG DESKTOP */
+        @media (min-width: 901px) {
+            #detailModal #btnCloseDetail {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+
+                width: auto;
+                height: 35px;
+                min-height: 35px;
+                padding: 0 12px;
+
+                border-radius: 8px;
+                font-size: 13px;
+                font-weight: 600;
+                line-height: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+
+        <!-- =====================================
+         CARD DANH SÁCH THANH TOÁN
+    ====================================== -->
+
+        <div class="card">
+
+            <!-- =====================================
+           BỘ LỌC
+      ====================================== -->
+
+            <div class="filter-bar">
+
+                <div class="filter-group">
+                    <label for="filterTrangThaiThanhToan">
+                        Trạng thái thanh toán
+                    </label>
+
+                    <select id="filterTrangThaiThanhToan">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="CHUA_THANH_TOAN">Chưa thanh toán</option>
+                        <option value="DA_THANH_TOAN">Đã thanh toán</option>
+                        <option value="THAT_BAI">Thanh toán thất bại</option>
+                        <option value="DA_HOAN_TIEN">Đã hoàn tiền</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterPhuongThuc">
+                        Phương thức thanh toán
+                    </label>
+
+                    <select id="filterPhuongThuc">
+                        <option value="">Tất cả phương thức</option>
+                        <option value="VNPAY">VNPAY</option>
+                        <option value="TIEN_MAT">Tiền mặt</option>
+                        <option value="CHUA_CHON">Chưa chọn</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- =====================================
+           BẢNG THANH TOÁN
+      ====================================== -->
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Người được tiêm</th>
+                            <th>Vaccine</th>
+                            <th>Ngày tiêm</th>
+                            <th>Số tiền</th>
+                            <th>Phương thức</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="thanhToanTableBody">
+                    </tbody>
+                </table>
+
+            </div>
+
+            <!-- =====================================
+           KHÔNG CÓ DỮ LIỆU
+      ====================================== -->
+
+            <div class="empty-state" id="thanhToanEmptyState" style="display: none;">
+                <span class="material-symbols-rounded">
+                    payments
+                </span>
+
+                Không có thông tin thanh toán phù hợp.
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================
+       MODAL CHI TIẾT THANH TOÁN
+  ====================================== -->
+
+    <div class="modal-overlay" id="detailModal">
+
+        <div class="modal-box">
+
+            <div class="modal-header">
+
+                <h3>Chi tiết thanh toán</h3>
+
+                <button type="button" class="modal-close" id="btnCloseDetailModal" aria-label="Đóng">
+                    <span class="material-symbols-rounded">
+                        close
+                    </span>
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="detail-grid">
+
+                    <div class="detail-item full">
+                        <span class="detail-label">Người được tiêm</span>
+                        <span class="detail-value" id="detailHoTen">—</span>
+                    </div>
+
+                    <div class="detail-item full">
+                        <span class="detail-label">Vaccine</span>
+                        <span class="detail-value" id="detailVaccine">—</span>
+                    </div>
+
+                    <div class="detail-item full">
+                        <span class="detail-label">Cơ sở tiêm</span>
+                        <span class="detail-value" id="detailCoSo">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Ngày tiêm</span>
+                        <span class="detail-value" id="detailNgayTiem">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Giờ tiêm</span>
+                        <span class="detail-value" id="detailGioTiem">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Trạng thái lịch</span>
+                        <span class="detail-value" id="detailTrangThaiLich">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Số tiền</span>
+                        <span class="detail-value" id="detailSoTien">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Phương thức</span>
+                        <span class="detail-value" id="detailPhuongThuc">—</span>
+                    </div>
+
+                    <div class="detail-item">
+                        <span class="detail-label">Trạng thái thanh toán</span>
+                        <span class="detail-value" id="detailTrangThaiThanhToan">—</span>
+                    </div>
+
+
+                    <div class="detail-item full">
+                        <span class="detail-label">Ngày thanh toán</span>
+                        <span class="detail-value" id="detailNgayThanhToan">—</span>
+                    </div>
+                    <!-- THÔNG TIN YÊU CẦU HOÀN TIỀN -->
+                    <div class="detail-item full" id="detailRefundGroup" style="display: none;">
+                        <span class="detail-label">Trạng thái hoàn tiền</span>
+                        <span class="detail-value" id="detailRefundStatus">—</span>
+
+                        <span class="detail-label">Lý do yêu cầu</span>
+                        <span class="detail-value" id="detailRefundReason">—</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-secondary" id="btnCloseDetail">
+                    Đóng
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================
+       MODAL THANH TOÁN VNPAY
+  ====================================== -->
+
+    <div class="modal-overlay" id="paymentModal">
+
+        <div class="modal-box">
+
+            <div class="modal-header">
+
+                <h3>Thanh toán lịch tiêm</h3>
+
+                <button type="button" class="modal-close" id="btnClosePaymentModal" aria-label="Đóng">
+                    <span class="material-symbols-rounded">
+                        close
+                    </span>
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <input type="hidden" id="paymentLichTiemId" />
+
+                <div class="payment-summary">
+
+                    <div class="payment-summary-row">
+                        <span>Mã lịch tiêm</span>
+                        <strong id="paymentMaLich">—</strong>
+                    </div>
+
+                    <div class="payment-summary-row">
+                        <span>Vaccine</span>
+                        <strong id="paymentVaccine">—</strong>
+                    </div>
+
+                    <div class="payment-summary-row">
+                        <span>Cơ sở</span>
+                        <strong id="paymentCoSo">—</strong>
+                    </div>
+
+                    <div class="payment-summary-row">
+                        <span>Ngày / Giờ</span>
+                        <strong id="paymentNgayGio">—</strong>
+                    </div>
+
+                    <div class="payment-summary-row">
+                        <span>Số tiền</span>
+                        <strong class="payment-amount" id="paymentAmount">
+                            —
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="payment-title">
+                    Thanh toán trực tuyến
+                </div>
+
+                <p class="payment-note">
+                    Nếu không thanh toán trực tuyến, quý khách có thể
+                    thanh toán tiền mặt trực tiếp tại cơ sở khi đến tiêm.
+                </p>
+
+                <label class="payment-option">
+
+                    <input type="radio" name="paymentMethod" value="VNPAY" checked />
+
+                    <div class="payment-option-content">
+
+                        <strong>VNPAY</strong>
+
+                        <span>
+                            Thanh toán trực tuyến qua cổng VNPAY.
+                        </span>
+
+                    </div>
+
+                </label>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-secondary" id="btnCancelPayment">
+                    Hủy
+                </button>
+
+                <button type="button" class="btn btn-primary" id="btnContinuePayment">
+                    Thanh toán VNPAY
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="../../js/common/jwt-handler.js"></script>
+    <script src="../../js/khach-hang/thanhtoan.js"></script>
+
+</body>
+
+</html>

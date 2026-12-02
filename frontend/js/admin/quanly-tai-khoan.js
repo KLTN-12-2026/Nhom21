@@ -1,6 +1,4 @@
 const API_BASE_URL = "http://localhost:3000/api";
-
-
 const currentUser = JSON.parse(localStorage.getItem("user"));
 
 if (!currentUser) {
@@ -46,6 +44,7 @@ const passwordGroup = document.getElementById("passwordGroup");
 const facilityGroup = document.getElementById("facilityGroup");
 
 
+/* RESET PASSWORD */
 
 const resetPasswordModal =
   document.getElementById("resetPasswordModal");
@@ -81,11 +80,13 @@ let isEditMode = false;
 
 
 
+
 const usernameRegex =
   /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d._]{6,30}$/;
 
 const passwordRegex =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])\S{8,32}$/;
+
 
 
 
@@ -139,11 +140,31 @@ function getRoleText(vai_tro) {
 
 
 function getStatusBadge(trang_thai) {
-  return trang_thai === "BI_KHOA"
-    ? `<span class="status-badge status-locked">Đã khóa</span>`
-    : `<span class="status-badge status-active">Hoạt động</span>`;
-}
+  if (trang_thai === "BI_KHOA") {
+    return `
+      <span class="status-badge status-locked">
+        <span class="material-symbols-rounded">lock</span>
+        Đã khóa
+      </span>
+    `;
+  }
 
+  if (trang_thai === "HOAT_DONG") {
+    return `
+      <span class="status-badge status-active">
+        <span class="material-symbols-rounded">check_circle</span>
+        Hoạt động
+      </span>
+    `;
+  }
+
+  return `
+    <span class="status-badge" style="background:#F1F5F9;color:#64748B;">
+      <span class="material-symbols-rounded">help</span>
+      Chưa xác định
+    </span>
+  `;
+}
 
 function isEmpty(value) {
   return (
@@ -357,7 +378,6 @@ function validateRole() {
 
 
 
-
 function validateFacility() {
   const co_so_id = accountFacilityInput.value;
 
@@ -503,7 +523,7 @@ function renderFacilityOptions(selectedId = "") {
     accountFacilityInput.appendChild(option);
   });
 
-  
+
   if (
     selectedId &&
     !activeFacilities.some(
@@ -537,10 +557,12 @@ function renderFacilityOptions(selectedId = "") {
 
 
 
+
 function openAccountModal(user = null) {
   clearModalErrors();
 
   setAccountRoleOptions();
+
 
 
   if (user) {
@@ -602,6 +624,7 @@ function openAccountModal(user = null) {
       facilityGroup.style.display = "";
     }
   }
+
 
 
   else {
@@ -956,6 +979,7 @@ function applyFilters() {
 
 
 
+
 async function loadUsers() {
   try {
     usersBody.innerHTML = `
@@ -1007,15 +1031,12 @@ async function loadUsers() {
 
 
 
+
 function closeAllActionMenus() {
   document
-    .querySelectorAll(
-      ".action-dropdown.show"
-    )
+    .querySelectorAll(".action-dropdown.show")
     .forEach((menu) => {
-      menu.classList.remove(
-        "show"
-      );
+      menu.classList.remove("show", "open-up");
     });
 }
 
@@ -1245,9 +1266,23 @@ function renderUsers(list) {
             closeAllActionMenus();
 
             if (!isOpen) {
-              dropdown.classList.add(
-                "show"
-              );
+              dropdown.classList.remove("open-up");
+
+              dropdown.classList.add("show");
+
+              const menuHeight = dropdown.offsetHeight;
+              const buttonRect = moreBtn.getBoundingClientRect();
+
+              const tableWrap = moreBtn.closest(".table-wrap");
+              const tableRect = tableWrap?.getBoundingClientRect();
+
+              const availableBelow = tableRect
+                ? Math.min(window.innerHeight, tableRect.bottom) - buttonRect.bottom
+                : window.innerHeight - buttonRect.bottom;
+
+              if (availableBelow < menuHeight + 10) {
+                dropdown.classList.add("open-up");
+              }
             }
           }
         );
@@ -1302,6 +1337,7 @@ function renderUsers(list) {
     }
   );
 }
+
 
 
 
@@ -1368,7 +1404,7 @@ async function saveAccount() {
   const status =
     accountStatusInput.value;
 
- 
+
 
   if (!validateAccountForm()) {
     return;
@@ -1379,6 +1415,7 @@ async function saveAccount() {
       true;
 
   
+
     if (isEditMode) {
       const oldUser =
         allUsers.find(
@@ -1442,7 +1479,8 @@ async function saveAccount() {
         );
       }
 
-      
+
+
       if (status !== oldStatus) {
         if (status === "LOCKED") {
           const lockRes =
@@ -1493,6 +1531,7 @@ async function saveAccount() {
       );
     }
 
+    
 
     else {
       const payload = {
@@ -1581,6 +1620,7 @@ async function saveAccount() {
       false;
   }
 }
+
 
 
 
@@ -1793,6 +1833,7 @@ accountFacilityInput?.addEventListener(
 
 
 
+
 btnOpenAdd?.addEventListener(
   "click",
   async () => {
@@ -1833,6 +1874,7 @@ keywordInput?.addEventListener(
   "input",
   applyFilters
 );
+
 
 
 

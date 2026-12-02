@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Quản lý hồ sơ người dùng</title>
+  <title>Quản lý hồ sơ khách hàng</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/mobile.css">
@@ -55,13 +55,19 @@
 
     .filter-group input {
       width: 100%;
-      padding: 8px 10px;
+      height: 35px;
+      min-height: 35px;
+      padding: 0 10px;
+
       border-radius: 8px;
       border: 1px solid #cbd5e1;
+
       font-size: 13px;
       font-family: inherit;
+
       outline: none;
       background: #fff;
+
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
@@ -294,6 +300,606 @@
         width: 100%;
       }
     }
+
+    /* =====================================
+   LỊCH SỬ ĐẶT LỊCH - ADMIN
+   ===================================== */
+
+    .btn-history {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-history:hover {
+      background: #e2e8f0;
+    }
+
+    .history-modal-card {
+      max-width: 1200px;
+      width: 95%;
+      margin: 10px auto 20px;
+    }
+
+    .history-customer {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      font-size: 13px;
+    }
+
+    .history-table {
+      width: 100%;
+      min-width: 0;
+      table-layout: fixed;
+      font-size: 12px;
+    }
+
+    .history-table th,
+    .history-table td {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .history-table td:nth-child(1),
+    .history-table td:nth-child(2) {
+      text-align: left;
+    }
+
+    .history-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .history-status.pending {
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .history-status.approved {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .history-status.completed {
+      background: #ecfdf3;
+      color: #15803d;
+    }
+
+    .history-status.cancelled {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .history-status.neutral {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    @media (max-width: 900px) {
+      .history-modal-card {
+        width: 100%;
+      }
+    }
+
+    /* =====================================
+   TỐI ƯU BẢNG LỊCH SỬ ĐẶT LỊCH
+   ===================================== */
+
+    .history-table th,
+    .history-table td {
+      padding: 10px 6px;
+      vertical-align: middle;
+      overflow-wrap: break-word;
+      line-height: 1.4;
+    }
+
+    /* Chia chiều rộng cho 7 cột */
+    .history-table th:nth-child(1) {
+      width: 17%;
+    }
+
+    .history-table th:nth-child(2) {
+      width: 11%;
+    }
+
+    .history-table th:nth-child(3) {
+      width: 13%;
+    }
+
+    .history-table th:nth-child(4) {
+      width: 15%;
+    }
+
+    .history-table th:nth-child(5) {
+      width: 17%;
+    }
+
+    .history-table th:nth-child(6) {
+      width: 12%;
+    }
+
+    .history-table th:nth-child(7) {
+      width: 15%;
+    }
+
+    /* Cho phép tiêu đề dài xuống dòng */
+    .history-table th {
+      white-space: normal;
+    }
+
+    /* Tên người được tiêm căn trái */
+    .history-table td:first-child {
+      text-align: left;
+    }
+
+    /* Các nhãn trạng thái không ép rộng bảng */
+    .history-table .history-status {
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 768px) {
+      .history-table {
+        min-width: 850px;
+        table-layout: auto;
+      }
+
+      .history-modal-card {
+        width: 100%;
+      }
+    }
+
+    /* Thanh toán và hoàn tiền trong cùng một cột */
+    .history-payment-detail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .history-payment-detail .history-status {
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    /* =========================================
+   VAX AI - QUẢN LÝ HỒ SƠ KHÁCH HÀNG
+   TỐI ƯU MOBILE - KHÔNG ẢNH HƯỞNG DESKTOP
+========================================= */
+
+    @media (max-width: 600px) {
+
+      /* Khung danh sách */
+      .page>.card .table-wrap {
+        width: 100%;
+        overflow: visible;
+        border: none;
+        background: transparent;
+      }
+
+      .page>.card .table-wrap>table {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      .page>.card .table-wrap>table>thead {
+        display: none !important;
+      }
+
+      #profileBody {
+        display: flex !important;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+      }
+
+      /* Mỗi khách hàng là một thẻ */
+      #profileBody tr:not(:has(td[colspan])) {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+
+        border: 1px solid #dbeafe;
+        border-radius: 10px;
+        background: #ffffff;
+
+        box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+      }
+
+      /* Định dạng các trường */
+      #profileBody tr:not(:has(td[colspan]))>td {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0;
+        padding: 8px 10px !important;
+
+        border: none !important;
+        border-bottom: 1px solid #eef2f7 !important;
+        background: transparent !important;
+
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.45;
+        text-align: left !important;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      /* Nhãn */
+      #profileBody tr:not(:has(td[colspan]))>td::before {
+        display: block;
+        margin-bottom: 4px;
+
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+
+      /* Ẩn STT */
+      #profileBody td:nth-child(1):not([colspan]) {
+        display: none !important;
+      }
+
+      /* Tên đăng nhập */
+      #profileBody td:nth-child(2) {
+        grid-column: 1 / -1;
+        background: #f0f9ff !important;
+        color: #0277bd;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+      }
+
+      #profileBody td:nth-child(2)::before {
+        content: "TÊN ĐĂNG NHẬP";
+      }
+
+      /* Họ tên */
+      #profileBody td:nth-child(3) {
+        grid-column: 1 / -1;
+      }
+
+      #profileBody td:nth-child(3)::before {
+        content: "HỌ TÊN";
+      }
+
+      /* Ngày sinh */
+      #profileBody td:nth-child(4)::before {
+        content: "NGÀY SINH";
+      }
+
+      /* Giới tính */
+      #profileBody td:nth-child(5)::before {
+        content: "GIỚI TÍNH";
+      }
+
+      /* Số điện thoại */
+      #profileBody td:nth-child(6) {
+        grid-column: 1 / -1;
+      }
+
+      #profileBody td:nth-child(6)::before {
+        content: "SỐ ĐIỆN THOẠI";
+      }
+
+      /* Địa chỉ */
+      #profileBody td:nth-child(7) {
+        grid-column: 1 / -1;
+      }
+
+      #profileBody td:nth-child(7)::before {
+        content: "ĐỊA CHỈ";
+      }
+
+      /* Hành động */
+      #profileBody td:nth-child(8) {
+        grid-column: 1 / -1;
+        border-bottom: none !important;
+        padding: 8px 10px !important;
+      }
+
+      #profileBody td:nth-child(8)::before {
+        display: none;
+      }
+
+      /* Hai nút cùng một hàng */
+      #profileBody .action-wrap {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+
+        white-space: normal;
+      }
+
+      #profileBody .action-wrap button {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 38px;
+        min-height: 38px;
+
+        padding: 0 5px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: normal;
+        text-align: center;
+      }
+
+      #profileBody .action-wrap .material-symbols-rounded {
+        font-size: 15px;
+        flex-shrink: 0;
+      }
+
+      /* Dòng thông báo không có dữ liệu */
+      #profileBody tr:has(td[colspan]) {
+        display: block !important;
+      }
+
+      #profileBody td[colspan] {
+        display: block !important;
+        width: 100% !important;
+        padding: 16px !important;
+        text-align: center !important;
+      }
+
+      #profileBody td[colspan]::before {
+        display: none;
+      }
+    }
+
+    /* CHI TIẾT MŨI TIÊM - ADMIN */
+    .dose-detail-modal {
+      z-index: 1001;
+    }
+
+    .dose-detail-card {
+      max-width: 850px;
+      width: 100%;
+    }
+
+    .dose-section {
+      margin-top: 18px;
+      padding: 14px;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+    }
+
+    .dose-section h4 {
+      margin: 0 0 12px;
+      color: #0277bd;
+      font-size: 15px;
+    }
+
+    .dose-info-row {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+
+    .dose-info-row:last-child {
+      border-bottom: none;
+    }
+
+    .dose-info-label {
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .dose-info-value {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .dose-history-entry {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .dose-history-toggle {
+      cursor: pointer;
+      color: #0277bd;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .dose-info-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    /* ==========================================
+   VAX AI - TỐI ƯU CHI TIẾT MŨI TIÊM ADMIN
+   GỌN GÀNG - ĐỒNG BỘ - DỄ ĐỌC
+========================================== */
+
+    /* 1. Modal chi tiết */
+    .dose-detail-modal {
+      z-index: 1001;
+      padding: 16px;
+    }
+
+    .dose-detail-card {
+      max-width: 700px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 18px 20px;
+    }
+
+    /* 2. Tiêu đề */
+    .dose-detail-card .modal-header {
+      margin-bottom: 12px;
+    }
+
+    .dose-detail-card .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0277bd;
+    }
+
+    /* 3. Khung thông tin */
+    .dose-detail-card .dose-section {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .dose-detail-card .dose-section h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0277bd;
+      margin: 0 0 10px;
+    }
+
+    /* 4. Dòng thông tin: nhãn và giá trị */
+    .dose-detail-card .dose-info-row {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+      padding: 8px 0;
+      margin: 0;
+      border-bottom: 1px solid #edf2f7;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .dose-detail-card .dose-info-row:last-child {
+      border-bottom: none;
+    }
+
+    /* 5. Nhãn thông tin */
+    .dose-detail-card .dose-info-label {
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    /* 6. Giá trị: tránh giãn dòng do HTML */
+    .dose-detail-card .dose-info-value {
+      color: #1f2937;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    /* 7. Lịch sử chỉnh sửa */
+    .dose-detail-card .dose-history-toggle {
+      display: list-item;
+      cursor: pointer;
+      color: #0277bd;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.5;
+      padding: 4px 0;
+    }
+
+    .dose-detail-card details {
+      margin-top: 10px !important;
+      border-top: 1px solid #edf2f7;
+      padding-top: 8px;
+    }
+
+    /* 8. Thông báo chưa có lịch sử */
+    .dose-detail-card details>p {
+      margin: 8px 0 2px;
+      padding: 0 0 0 18px;
+      color: #64748b;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* 9. Từng lần chỉnh sửa */
+    .dose-detail-card .dose-history-entry {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .dose-detail-card .dose-history-entry>strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #0277bd;
+    }
+
+    /* 10. Nút đóng */
+    .dose-detail-card .modal-actions {
+      margin-top: 12px;
+    }
+
+    .dose-detail-card .modal-actions .btn {
+      font-size: 13px;
+      padding: 8px 14px;
+    }
+
+    /* 11. Mobile */
+    @media (max-width: 600px) {
+      .dose-detail-modal {
+        padding: 10px;
+      }
+
+      .dose-detail-card {
+        width: 100%;
+        margin: 10px auto;
+        padding: 14px;
+      }
+
+      .dose-detail-card .dose-section {
+        padding: 12px;
+      }
+
+      .dose-detail-card .dose-info-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+        padding: 8px 0;
+      }
+
+      .dose-detail-card .dose-info-value {
+        font-size: 13px;
+      }
+    }
   </style>
 </head>
 
@@ -328,7 +934,7 @@
               <th style="width:120px;">Giới tính</th>
               <th style="width:140px;">SĐT</th>
               <th style="width:190px;">Địa chỉ</th>
-              <th style="width:150px;">Chi tiết hồ sơ</th>
+              <th style="width:260px;">Thao tác</th>
             </tr>
           </thead>
 
@@ -379,13 +985,14 @@
               <th>Mũi số</th>
               <th>Ngày tiêm</th>
               <th>Cơ sở tiêm</th>
+              <th>Thao tác</th>
             </tr>
           </thead>
 
           <tbody id="detailBody">
 
             <tr>
-              <td colspan="8" class="empty-detail">
+              <td colspan="9" class="empty-detail">
                 Chưa có dữ liệu hồ sơ tiêm chủng
               </td>
             </tr>
@@ -395,20 +1002,104 @@
         </table>
 
       </div>
+    </div>
 
+  </div>
+
+  <!-- MODAL CHI TIẾT MŨI TIÊM - ADMIN CHỈ XEM -->
+  <div id="doseDetailModal" class="modal dose-detail-modal">
+    <div class="modal-card dose-detail-card" role="dialog" aria-modal="true" aria-labelledby="doseDetailTitle">
+
+      <div class="modal-header">
+        <div class="modal-title">
+          <span class="material-symbols-rounded">vaccines</span>
+          <span id="doseDetailTitle">Chi tiết mũi tiêm</span>
+        </div>
+
+        <button type="button" class="btn btn-outline" id="btnCloseDoseDetail" title="Đóng">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+
+      <div id="doseDetailContent">
+        <p>Đang tải thông tin...</p>
+      </div>
 
       <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="btnCloseDoseDetailBottom">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
 
-        <button class="btn btn-outline" type="button" onclick="closeDetail()">
+  <!-- =====================================
+     MODAL LỊCH SỬ ĐẶT LỊCH
+     ===================================== -->
+
+  <div id="historyModal" class="modal">
+
+    <div class="modal-card history-modal-card" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+
+      <div class="modal-header">
+
+        <div class="modal-title">
+          <span class="material-symbols-rounded">history</span>
+          <span id="historyModalTitle">Lịch sử đặt lịch</span>
+        </div>
+
+        <button class="btn btn-outline" type="button" onclick="closeHistory()" title="Đóng">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+
+      </div>
+
+      <!-- THÔNG TIN KHÁCH HÀNG -->
+      <div class="history-customer">
+        <strong>Khách hàng:</strong>
+        <span id="historyCustomerName">—</span>
+      </div>
+
+      <!-- DANH SÁCH LỊCH ĐÃ ĐẶT -->
+      <div class="table-wrap">
+
+        <table class="history-table">
+
+          <thead>
+            <tr>
+              <th>Người được tiêm</th>
+              <th>Mối quan hệ</th>
+              <th>Vaccine</th>
+              <th>Ngày &amp; giờ</th>
+              <th>Cơ sở tiêm</th>
+              <th>Trạng thái lịch</th>
+              <th>Trạng thái thanh toán</th>
+            </tr>
+          </thead>
+
+          <tbody id="historyBody">
+            <tr>
+              <td colspan="7" class="empty-detail">
+                Chưa có dữ liệu lịch sử đặt lịch
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" onclick="closeHistory()">
           <span class="material-symbols-rounded">close</span>
           <span>Đóng</span>
         </button>
-
       </div>
 
     </div>
 
   </div>
+
   <script src="../../js/common/jwt-handler.js"></script>
   <script src="../../js/admin/quanly-hoso.js"></script>
 

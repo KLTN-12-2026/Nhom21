@@ -55,19 +55,26 @@
       min-width: 0;
     }
 
+
     input,
     select {
       width: 100%;
-      padding: 8px 10px;
+      height: 40px;
+      min-width: 0;
+      padding: 0 10px;
+
       border: 1px solid #cbd5e1;
       border-radius: 8px;
+
       font-size: 13px;
       font-family: inherit;
       color: #1f2937;
+
       outline: none;
       background: #fff;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
+
 
     input:focus,
     select:focus {
@@ -114,12 +121,40 @@
       align-items: flex-start;
     }
 
+
+
     .form-action .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
       width: auto;
       min-width: 140px;
       height: 35px;
-      padding: 8px 18px;
+      min-height: 35px;
+      padding: 0 12px;
+
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
       white-space: nowrap;
+    }
+
+    @media (min-width: 1101px) {
+
+      .form-grid>.form-group>select,
+      .form-grid>.form-group>input {
+        width: 100%;
+        height: 35px;
+        min-height: 35px;
+        max-height: 35px;
+        padding: 0 10px;
+        font-size: 13px;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
     }
 
     /* TABLE */
@@ -542,49 +577,225 @@
 
     }
 
+    /* ==========================================
+   VAX AI - QUẢN LÝ BẢNG GIÁ MOBILE
+   Giữ nguyên giao diện desktop
+========================================== */
 
-    /* FIX MOBILE - QUẢN LÝ BẢNG GIÁ */
-    @media (max-width: 768px) {
+    @media (max-width: 600px) {
+
+      /* 1. THU GỌN KHUNG */
+      .page>.card {
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+      }
+
+      .section-title {
+        font-size: 15px;
+        margin-bottom: 10px;
+      }
+
+      /* 2. FORM THÊM BẢNG GIÁ */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 8px;
+        align-items: start;
+      }
+
+      /* Vaccine chiếm toàn hàng */
+      .form-grid>.form-group:nth-child(1) {
+        grid-column: 1 / -1;
+      }
+
+      /* Giá bán và giá ưu đãi nằm cạnh nhau */
+      .form-grid>.form-group:nth-child(2),
+      .form-grid>.form-group:nth-child(3) {
+        grid-column: auto;
+        min-width: 0;
+      }
+
+      /* Nút chiếm toàn hàng */
+      .form-grid>.form-action {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+
+      /* Chiều cao các ô nhập */
+      .form-grid>.form-group input,
+      .form-grid>.form-group select {
+        width: 100%;
+        height: 38px;
+        min-height: 38px;
+        max-height: 38px;
+        padding: 0 8px;
+        font-size: 12px;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      /* Không chừa chỗ khi chưa có lỗi */
+      .form-grid .error-message:empty {
+        display: none;
+      }
+
+      .form-grid .error-message {
+        min-height: 0;
+        font-size: 11px;
+        margin-top: 3px;
+      }
+
+      /* Nút thêm bảng giá */
+      .form-grid .form-action .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        min-width: 0;
+        height: 38px;
+        min-height: 38px;
+        max-height: 38px;
+
+        padding: 0 10px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      /* 3. DANH SÁCH BẢNG GIÁ */
       #priceTable tbody td:not([colspan]) {
         display: grid !important;
-        grid-template-columns: 92px minmax(0, 1fr) !important;
-        gap: 8px;
+        grid-template-columns: 80px minmax(0, 1fr) !important;
         align-items: start;
+        column-gap: 8px;
+
         width: 100% !important;
+        padding: 7px 8px !important;
+
+        font-size: 12px;
+        line-height: 1.45;
         text-align: left !important;
+        white-space: normal !important;
         overflow-wrap: anywhere;
       }
 
+      /* Ẩn số thứ tự */
       #priceTable tbody td[data-label="STT"] {
         display: none !important;
       }
 
+      /* Nhãn thông tin */
       #priceTable tbody td:not([colspan])::before {
         content: attr(data-label);
         display: block;
+        color: #64748b;
+        font-size: 10px;
         font-weight: 600;
-        color: #01579b;
         text-align: left;
       }
 
-      #priceTable tbody td[data-label="Thao tác"] {
-        display: block !important;
+      /* Tên vaccine nổi bật */
+      #priceTable tbody td[data-label="Vaccine"] {
+        background: #f0f9ff !important;
+        color: #0277bd;
+        font-size: 13px;
+        font-weight: 600;
       }
 
+      /* Trạng thái */
+      #priceTable .status-badge {
+        min-width: 0;
+        min-height: 24px;
+        padding: 4px 8px;
+        font-size: 11px;
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+      }
+
+      /* 4. HAI NÚT THAO TÁC CÙNG HÀNG */
+      #priceTable tbody td[data-label="Hành động"],
+      #priceTable tbody td[data-label="Thao tác"] {
+        display: block !important;
+        padding: 8px !important;
+      }
+
+      #priceTable tbody td[data-label="Hành động"]::before,
       #priceTable tbody td[data-label="Thao tác"]::before {
         display: none !important;
       }
 
       #priceTable .action-group {
-        display: grid;
+        display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
         width: 100%;
+        white-space: normal;
       }
 
       #priceTable .action-group .small-btn {
         width: 100%;
         min-width: 0;
+        height: 35px;
+        min-height: 35px;
+        padding: 0 6px;
+
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      /* 5. MODAL ĐỔI GIÁ - MOBILE */
+      .modal {
+        padding: 10px;
+      }
+
+      .modal-content {
+        max-height: calc(100dvh - 20px);
+        overflow-y: auto;
+      }
+
+      .modal-header,
+      .modal-body {
+        padding: 12px;
+      }
+
+      .modal-footer {
+        padding: 0 12px 12px;
+        gap: 8px;
+      }
+
+      .modal-title {
+        font-size: 15px;
+      }
+
+      .price-current,
+      .modal-form-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .modal-form-group {
+        margin-bottom: 4px;
+      }
+
+      .modal-form-group input {
+        height: 38px;
+        min-height: 38px;
+        padding: 0 10px;
+        font-size: 12px;
+      }
+
+      .modal-footer .btn-secondary,
+      .modal-footer .btn-confirm {
+        height: 38px;
+        min-height: 38px;
+        padding: 0 10px;
+        font-size: 12px;
       }
     }
   </style>
