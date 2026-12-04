@@ -17,15 +17,12 @@ const {
     "../middlewares/jwt.middleware"
 );
 
-// LẤY DANH SÁCH BẢNG GIÁ MỚI NHẤT
-// TẤT CẢ NGƯỜI DÙNG ĐỀU ĐƯỢC XEM
+
 router.get(
     "/",
     priceController.getAll
 );
 
-// XEM LỊCH SỬ GIÁ CỦA VACCINE
-// CHỈ ADMIN
 router.get(
     "/history/:vaccineId",
     verifyToken,
@@ -34,8 +31,6 @@ router.get(
     priceController.getHistory
 );
 
-// THÊM BẢNG GIÁ MỚI
-// CHỈ ADMIN
 router.post(
     "/",
     verifyToken,
@@ -44,8 +39,6 @@ router.post(
     priceController.create
 );
 
-// ĐỔI GIÁ VACCINE
-// CHỈ ADMIN
 router.put(
     "/:id",
     verifyToken,
