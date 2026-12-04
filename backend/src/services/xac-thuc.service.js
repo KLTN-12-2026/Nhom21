@@ -206,9 +206,9 @@ async function sendOtp(req) {
 
     // Chế độ OTP test
     if (process.env.OTP_REQUIRED !== "true") {
-        console.log("🧪 Chế độ test OTP");
-        console.log("📱 Số điện thoại:", so_dien_thoai);
-        console.log("🔑 OTP test: 123456");
+        console.log("Chế độ test OTP");
+        console.log("Số điện thoại:", so_dien_thoai);
+        console.log("OTP test: 123456");
 
         return response(200, {
             message: "Gửi OTP thành công (OTP test: 123456)",
@@ -244,17 +244,21 @@ async function sendOtp(req) {
             });
         }
 
-        // Lưu yêu cầu OTP
+        // Lưu yêu cầu OTP đăng ký số điện thoại
         await db.query(
-            `
-                INSERT INTO yeu_cau_otp
-                (
-                    so_dien_thoai,
-                     ma_yeu_cau,
-                    loai_yeu_cau
-                )
-                VALUES (?, ?, 'DANG_KY_SDT')
-            `,
+            `INSERT INTO yeu_cau_otp (
+        so_dien_thoai,
+        ma_yeu_cau,
+        loai_yeu_cau,
+        het_hieu_luc,
+        da_su_dung,
+        so_lan_thu
+    )
+    VALUES (
+        ?, ?, 'DANG_KY_SDT',
+        DATE_ADD(NOW(), INTERVAL 5 MINUTE),
+        0, 0
+    )`,
             [so_dien_thoai, requestId]
         );
 
