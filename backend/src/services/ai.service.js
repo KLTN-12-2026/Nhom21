@@ -106,15 +106,9 @@ async function getVaccineDetailForQuestion(
         return mentionedByUser || matchedSource;
     });
 
-
-    // Ưu tiên vaccine được nhắc rõ trong câu hỏi
     if (matches.length === 1) {
         return matches[0];
     }
-
-    // Nếu có nhiều vaccine trùng khớp,
-    // không tự chọn một vaccine bất kỳ.
-    // Ưu tiên vaccine được nhắc trực tiếp trong câu hỏi
     const explicitMatches = rows.filter(vaccine => {
         const fullName = normalizeSearch(vaccine.ten_vaccine);
 
@@ -162,9 +156,6 @@ async function getVaccineDetailForQuestion(
     if (sourceMatches.length > 1) {
         return null;
     }
-
-    // Chỉ sử dụng vaccine đã ghi nhớ khi câu hỏi
-    // thể hiện rõ đang nói tiếp về vaccine trước đó.
     const isFollowUpQuestion =
         /^(lich tiem|tiem may mui|bao nhieu mui|mui tiep theo|khi nao tiem|khoang cach giua|tac dung phu|phan ung sau tiem|co tac dung phu|chong chi dinh|co chong chi dinh|than trong|luu y|nguon goc|xuat xu|nuoc san xuat|hang san xuat|nha san xuat|san xuat o dau|cong dung|doi tuong su dung|do tuoi|tiem nhu the nao)/i
             .test(question) ||
@@ -369,8 +360,6 @@ function extractAgeEvidence(content) {
         }
     }
 
-    // Chỉ lấy tối đa 10 đoạn để kiểm tra.
-    // Không sử dụng kết quả này làm chỉ định y khoa.
     return results.slice(0, 10);
 }
 function isVaccineLookupFollowUp(message) {
@@ -385,8 +374,6 @@ function isVaccineLookupFollowUp(message) {
 
 async function processChat(message, consultation = null) {
     try {
-        // Giữ kiểm tra dự phòng ở Service.
-        // Middleware đã kiểm tra đầu vào ở Route.
 
         if (
             typeof message !== "string" ||
@@ -407,7 +394,6 @@ async function processChat(message, consultation = null) {
 
         const userMessage = message.trim();
         const normalizedMessage = normalizeText(userMessage);
-        // ===== NHẬN DIỆN YÊU CẦU CHUYỂN NHÓM =====
 
         const normalizedTopic = normalizeSearch(userMessage);
 
@@ -447,7 +433,6 @@ async function processChat(message, consultation = null) {
             !/(nguon goc|xuat xu|nuoc san xuat|hang san xuat|nha san xuat|san xuat o dau)/i
                 .test(normalizeSearch(userMessage));
         ;
-        // ===== DANH MỤC VACCINE THEO ĐỐI TƯỢNG =====
 
         const catalogQuestion = normalizeSearch(userMessage);
 
@@ -461,9 +446,6 @@ async function processChat(message, consultation = null) {
 
         const asksAdultCatalog =
             /(nguoi lon|truong thanh)/.test(catalogQuestion);
-
-        // Chỉ xử lý câu hỏi danh mục, không xử lý
-        // câu hỏi chỉ định hoặc lịch tiêm cá nhân.
         if (
             asksCatalog &&
             (asksChildCatalog || asksAdultCatalog)
@@ -596,7 +578,6 @@ async function processChat(message, consultation = null) {
                         ? "HAS_SOURCE"
                         : "MISSING",
 
-                    // Chưa có bước xác minh chuyên môn.
                     medical_verification: "NOT_VERIFIED"
                 };
             });
@@ -616,12 +597,9 @@ async function processChat(message, consultation = null) {
                     evidence_count: excerpts.length,
                     age_evidence: excerpts,
 
-                    // Trích xuất từ khóa không phải xác minh.
                     verification_status: "NOT_VERIFIED"
                 };
             });
-
-            // THỐNG KÊ DỮ LIỆU 
 
             const withContent = vaccineData.filter(
                 item => item.content_status === "HAS_CONTENT"
@@ -630,9 +608,6 @@ async function processChat(message, consultation = null) {
             const missingContent = vaccineData.filter(
                 item => item.content_status === "MISSING"
             ).length;
-
-            // DỮ LIỆU JSON TRONG BỘ NHỚ
-
 
             const structuredData = {
                 consultation: {
@@ -647,8 +622,6 @@ async function processChat(message, consultation = null) {
 
                 vaccines: vaccineData,
 
-                // Các đoạn trích từ MySQL để Gemini giải thích.
-                // Đây chưa phải kết quả xác minh chỉ định.
                 age_evidence_report: ageEvidenceReport.map(item => ({
                     vaccine_id: item.vaccine_id,
                     name: item.name,
@@ -665,8 +638,6 @@ async function processChat(message, consultation = null) {
                 2
             );
 
-            // ========== KIỂM TRA TERMINAL ==========
-
             console.log("=== MYSQL TO JSON ===");
             console.log("Tổng vaccine:", vaccineData.length);
             console.log("Có nội dung:", withContent);
@@ -676,12 +647,7 @@ async function processChat(message, consultation = null) {
                 Boolean(ageVaccineContext)
             );
 
-            // Không return tại đây.
-            // Tiếp tục đến phần tạo prompt và gọi Gemini.
         }
-
-
-        // TRA CỨU CƠ SỞ TIÊM MYSQL 
 
         if (facilityQuestion && !priceQuestion) {
             const facilities = await getFacilityList();
@@ -725,8 +691,6 @@ async function processChat(message, consultation = null) {
             const facilityMedicalExplanation =
                 needsFacilityMedicalExplanation(normalizedMessage);
 
-            // Câu hỏi cơ sở đơn giản:
-            // Trả lời trực tiếp bằng MySQL.
             if (
                 !facilityMedicalExplanation ||
                 (
@@ -741,8 +705,6 @@ async function processChat(message, consultation = null) {
                 });
             }
 
-            // Câu hỏi cơ sở + kiến thức y tế:
-            // Đưa dữ liệu MySQL sang phần Gemini.
             systemVaccineContext = facilityReply;
         }
         const stockQuestion = /(?:con hang|het hang|ton kho|trang thai kho|co san|con vaccine|con vac xin)/i
@@ -790,7 +752,6 @@ async function processChat(message, consultation = null) {
                 reply = `Hệ thống VAX AI chưa có thông tin tồn kho của vaccine ${vaccine.ten_vaccine}.`;
             }
 
-            // Nếu khách hỏi đồng thời giá và tồn kho
             if (priceQuestion) {
                 const currentPrices = await getCurrentVaccinePrices();
 
@@ -846,8 +807,6 @@ async function processChat(message, consultation = null) {
                     normalizedMessage,
                     vaccines
                 );
-
-            // Tìm vaccine đang được ghi nhớ
             const rememberedVaccine = consultation?.vaccine
                 ? vaccines.find(vaccine =>
                     normalizeSearch(vaccine.ten_vaccine) ===
@@ -855,8 +814,6 @@ async function processChat(message, consultation = null) {
                 )
                 : null;
 
-            // Ưu tiên tên vaccine khách vừa nhập.
-            // Chỉ sử dụng vaccine cũ khi hỏi nối tiếp.
             const matchedVaccines =
                 matchedVaccinesFromQuestion.length > 0
                     ? matchedVaccinesFromQuestion
@@ -955,8 +912,6 @@ async function processChat(message, consultation = null) {
                     : "Hiện hệ thống VAX AI chưa có vaccine với mức giá phù hợp.";
             }
 
-            //GIÁ ƯU ĐÃI
-
             else if (/(ưu đãi|giảm giá)/i.test(normalizedMessage)) {
                 const discountedVaccines =
                     currentPrices.filter(hasValidDiscount);
@@ -968,8 +923,6 @@ async function processChat(message, consultation = null) {
                     )
                     : "Hiện hệ thống chưa có vaccine nào có giá ưu đãi.";
             }
-
-            // GIÁ CAO NHẤT
 
             else if (/đắt nhất|cao nhất/i.test(normalizedMessage)) {
                 const sorted = [...currentPrices].sort(
@@ -986,8 +939,6 @@ async function processChat(message, consultation = null) {
                     : "Hiện hệ thống chưa có dữ liệu giá đang áp dụng.";
             }
 
-            // GIÁ THẤP NHẤT 
-
             else if (/rẻ nhất|thấp nhất/i.test(normalizedMessage)) {
                 const sorted = [...currentPrices].sort(
                     (a, b) =>
@@ -1002,8 +953,6 @@ async function processChat(message, consultation = null) {
                     )
                     : "Hiện hệ thống chưa có dữ liệu giá đang áp dụng.";
             }
-
-            // DANH SÁCH GIÁ 
 
             else if (priceListQuestion) {
                 reply = currentPrices.length > 0
@@ -1043,8 +992,6 @@ async function processChat(message, consultation = null) {
                 systemVaccineContext = reply;
             }
         }
-
-        // TRA CỨU VACCINE MYSQL 
 
         else if (
             !systemVaccineContext &&
@@ -1108,8 +1055,6 @@ async function processChat(message, consultation = null) {
             systemVaccineContext = reply;
         }
 
-        // CHỌN NGUỒN VACCINE 
-
         const selectedVaccine =
             findVaccineSource(userMessage);
 
@@ -1126,7 +1071,7 @@ async function processChat(message, consultation = null) {
             selectedVaccine,
             consultation
         );
-        // Xác định nguồn phù hợp với vaccine đã nhận diện
+
         const effectiveVaccineSource = vaccineDetail
             ? findVaccineSource(vaccineDetail.ten_vaccine)
             : selectedVaccine;
@@ -1134,9 +1079,6 @@ async function processChat(message, consultation = null) {
             "Chi tiết vaccine trong MySQL:",
             vaccineDetail?.ten_vaccine || "Không xác định"
         );
-
-        // TẠO PROMPT GEMINI
-
 
         const effectiveConsultation = consultation
             ? { ...consultation }
@@ -1218,8 +1160,6 @@ QUY TẮC TRÌNH BÀY CÂU TRẢ LỜI VAX AI:
     Hạn chế đoạn văn dài.
 
 `;
-
-        // QUY TẮC TƯ VẤN THAI KỲ
 
         if (ageVaccineContext) {
 
@@ -1408,7 +1348,6 @@ QUY TẮC ĐẶC BIỆT CHO PHỤ NỮ MANG THAI:
 `;
         }
 
-        // DỮ LIỆU CHI TIẾT VACCINE 
         if (vaccineDetail) {
 
             const detailText =
@@ -1603,8 +1542,6 @@ YÊU CẦU:
 `;
         }
 
-        //CẤU HÌNH GEMINI
-
         const config = {
             systemInstruction: SYSTEM_INSTRUCTION
         };
@@ -1687,7 +1624,6 @@ YÊU CẦU:
             sources: [],
             grounded,
 
-            // Vaccine đã được Backend nhận diện từ MySQL
             activeVaccine: vaccineDetail?.ten_vaccine || null,
 
             grounding: {
