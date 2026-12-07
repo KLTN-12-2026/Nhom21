@@ -20,7 +20,6 @@ const bangGiaVaccineRoutes = require("./routes/bang-gia-vaccine.routes");
 const thanhToanRoutes = require("./routes/thanh-toan.routes");
 const hoanTienRoutes = require("./routes/hoan-tien.routes");
 const loVaccineRoutes = require("./routes/lo-vaccine.routes");
-const tongQuanRoutes = require("./routes/tong-quan.routes");
 const thongKeRoutes = require("./routes/thong-ke.routes");
 const aiRoutes = require("./routes/ai.routes");
 
