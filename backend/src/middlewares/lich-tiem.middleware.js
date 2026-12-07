@@ -1,229 +1,221 @@
-const lichTiemService = require(
-    "../services/lich-tiem.service"
-);
+const db = require("../config/db");
 
-function sendResult(res, result) {
-    const status = result.status || 200;
+const fullNameRegex =
+    /^[A-Za-zÀ-ỹ]+(?:\s[A-Za-zÀ-ỹ]+)*$/;
 
-    return res.status(status).json(result.body);
+function isEmpty(value) {
+    return !value || value.toString().trim() === "";
 }
-// ADMIN / NHÂN VIÊN Y TẾ
-// LẤY DANH SÁCH LỊCH TIÊM
 
-async function getAdminSchedules(req, res) {
-    try {
-        const result =
-            await lichTiemService.getAdminSchedules(
-                req
-            );
 
-        return sendResult(res, result);
-
-    } catch (err) {
-        console.error(
-            "Lỗi lấy danh sách lịch tiêm:",
-            err
-        );
-
-        return res.status(500).json({
-            message: "Lỗi server"
-        });
+function isValidDateFormat(dateStr) {
+    if (
+        typeof dateStr !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+    ) {
+        return false;
     }
-}
-//ADMIN - XEM LỊCH SỬ ĐẶT LỊCH CỦA KHÁCH HÀNG
 
+    const [year, month, day] = dateStr.split("-").map(Number);
 
-async function getCustomerAppointmentHistory(req, res) {
-    try {
-        const userId = Number(req.params.userId);
-
-        if (!Number.isSafeInteger(userId) || userId <= 0) {
-            return res.status(400).json({
-                message: "ID khách hàng không hợp lệ"
-            });
-        }
-
-        const result =
-            await lichTiemService.getCustomerAppointmentHistory(
-                req
-            );
-
-        return sendResult(res, result);
-
-    } catch (err) {
-        console.error(
-            "Lỗi lấy lịch sử đặt lịch của khách hàng:",
-            err
-        );
-
-        return res.status(500).json({
-            message: "Lỗi server khi lấy lịch sử đặt lịch"
-        });
+    if (year < 1) {
+        return false;
     }
+
+    const date = new Date(0);
+    date.setFullYear(year, month - 1, day);
+    date.setHours(0, 0, 0, 0);
+
+    return (
+        date.getFullYear() === year &&
+        date.getMonth() === month - 1 &&
+        date.getDate() === day
+    );
 }
-// DUYỆT / HỦY LỊCH TIÊM
 
-async function updateScheduleStatus(req, res) {
-    try {
-        const result =
-            await lichTiemService.updateScheduleStatus(
-                req
-            );
-
-        return sendResult(res, result);
-
-    } catch (err) {
-        console.error(
-            "Lỗi cập nhật trạng thái lịch:",
-            err
-        );
-
-        return res.status(500).json({
-            message: "Lỗi server"
-        });
+function isValidTimeFormat(timeStr) {
+    if (
+        typeof timeStr !== "string" ||
+        !/^\d{2}:\d{2}$/.test(timeStr)
+    ) {
+        return false;
     }
+
+    const [hour, minute] = timeStr.split(":").map(Number);
+
+    return hour >= 0 && hour <= 23 &&
+        minute >= 0 && minute <= 59;
 }
-// XÁC NHẬN ĐÃ TIÊM
 
-async function confirmVaccination(req, res) {
-    try {
-        const result =
-            await lichTiemService.confirmVaccination(
-                req
-            );
+function toMinutes(timeStr) {
+    const [h, m] = timeStr.split(":").map(Number);
 
-        return sendResult(res, result);
+    return h * 60 + m;
+}
 
-    } catch (err) {
-        console.error(
-            "Lỗi xác nhận đã tiêm:",
-            err
-        );
+function isWithinWorkingHours(timeStr) {
+    if (!isValidTimeFormat(timeStr)) {
+        return false;
+    }
 
-        return res.status(500).json({
+    const minutes = toMinutes(timeStr);
+
+    const morningStart = 7 * 60;
+    const morningEnd = 11 * 60;
+
+    const afternoonStart = 13 * 60;
+    const afternoonEnd = 16 * 60 + 30;
+
+    return (
+        (minutes >= morningStart && minutes <= morningEnd) ||
+        (minutes >= afternoonStart && minutes <= afternoonEnd)
+    );
+}
+
+function getTodayString() {
+    const now = new Date();
+
+    const y = now.getFullYear();
+
+    const m = String(
+        now.getMonth() + 1
+    ).padStart(2, "0");
+
+    const d = String(
+        now.getDate()
+    ).padStart(2, "0");
+
+    return `${y}-${m}-${d}`;
+}
+
+function addDays(dateStr, days) {
+    const date = new Date(
+        dateStr + "T00:00:00"
+    );
+
+    date.setDate(
+        date.getDate() + days
+    );
+
+    const y = date.getFullYear();
+
+    const m = String(
+        date.getMonth() + 1
+    ).padStart(2, "0");
+
+    const d = String(
+        date.getDate()
+    ).padStart(2, "0");
+
+    return `${y}-${m}-${d}`;
+}
+
+function getAuthInfo(req) {
+    const currentUserId = Number(req.user?.id);
+
+    const currentRole = String(
+        req.user?.vai_tro || ""
+    ).trim();
+
+    return {
+        currentUserId,
+        currentRole
+    };
+}
+
+async function getStaffFacility(
+    req,
+    executor = db
+) {
+    const {
+        currentUserId,
+        currentRole
+    } = getAuthInfo(req);
+
+    if (
+        !Number.isInteger(currentUserId) ||
+        currentUserId <= 0
+    ) {
+        return {
+            ok: false,
+            status: 401,
+            message: "Bạn chưa đăng nhập"
+        };
+    }
+
+    if (
+        currentRole !== "NHAN_VIEN_Y_TE" &&
+        currentRole !== "ADMIN"
+    ) {
+        return {
+            ok: false,
+            status: 403,
             message:
-                "Lỗi server khi xác nhận đã tiêm"
-        });
+                "Bạn không có quyền thực hiện chức năng này"
+        };
     }
-}
 
-async function getScheduleDetail(req, res) {
-    try {
-        const result =
-            await lichTiemService.getScheduleDetail(
-                req
-            );
-
-        return sendResult(res, result);
-
-    } catch (err) {
-        console.error(
-            "Lỗi lấy chi tiết lịch tiêm:",
-            err
-        );
-
-        return res.status(500).json({
-            message: "Lỗi server"
-        });
+    if (currentRole === "ADMIN") {
+        return {
+            ok: true,
+            currentUserId,
+            currentRole,
+            coSoId: null
+        };
     }
-}
 
-// KHÁCH HÀNG
-// XEM LỊCH TIÊM CỦA TÀI KHOẢN
+    const [rows] = await executor.query(
+        `
+            SELECT
+                co_so_id
+            FROM nhan_vien_y_te
+            WHERE nguoi_dung_id = ?
+            LIMIT 1
+        `,
+        [currentUserId]
+    );
 
-async function getUserSchedules(req, res) {
-    try {
-        const result =
-            await lichTiemService.getUserSchedules(
-                req
-            );
-
-        return sendResult(res, result);
-
-    } catch (err) {
-        console.error(
-            "Lỗi lấy lịch của user:",
-            err
-        );
-
-        return res.status(500).json({
-            message: "Lỗi server"
-        });
+    if (rows.length === 0) {
+        return {
+            ok: false,
+            status: 403,
+            message:
+                "Nhân viên y tế chưa được phân công cơ sở tiêm"
+        };
     }
-}
 
-async function createSchedule(req, res) {
-    try {
-        const result =
-            await lichTiemService.createSchedule(
-                req
-            );
+    const coSoId = Number(
+        rows[0].co_so_id
+    );
 
-        return sendResult(res, result);
-
-    } catch (err) {
-        console.error(
-            "Lỗi đặt lịch tiêm:",
-            err
-        );
-
-        return res.status(500).json({
-            message: "Lỗi server"
-        });
+    if (
+        !Number.isInteger(coSoId) ||
+        coSoId <= 0
+    ) {
+        return {
+            ok: false,
+            status: 403,
+            message:
+                "Cơ sở của nhân viên y tế không hợp lệ"
+        };
     }
+    return {
+        ok: true,
+        currentUserId,
+        currentRole,
+        coSoId
+    };
 }
-
-async function approveSchedule(req, res) {
-    try {
-        const result =
-            await lichTiemService.approveSchedule(
-                req
-            );
-
-        return sendResult(res, result);
-
-    } catch (err) {
-        console.error(
-            "Lỗi duyệt lịch:",
-            err
-        );
-
-        return res.status(500).json({
-            message: "Lỗi server"
-        });
-    }
-}
-
-async function cancelSchedule(req, res) {
-    try {
-        const result =
-            await lichTiemService.cancelSchedule(
-                req
-            );
-
-        return sendResult(res, result);
-
-    } catch (err) {
-        console.error(
-            "Lỗi hủy lịch:",
-            err
-        );
-
-        return res.status(500).json({
-            message: "Lỗi server"
-        });
-    }
-}
-
 
 module.exports = {
-    getAdminSchedules,
-    getCustomerAppointmentHistory,
-    updateScheduleStatus,
-    confirmVaccination,
-    getScheduleDetail,
-    getUserSchedules,
-    createSchedule,
-    approveSchedule,
-    cancelSchedule
+    fullNameRegex,
+    isEmpty,
+    isValidDateFormat,
+    isValidTimeFormat,
+    toMinutes,
+    isWithinWorkingHours,
+    getTodayString,
+    addDays,
+    getAuthInfo,
+    getStaffFacility
 };
