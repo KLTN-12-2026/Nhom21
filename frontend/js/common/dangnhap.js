@@ -1,4 +1,14 @@
+
 console.log("✅ dangnhap.js được load");
+
+
+function getSafeUserInfo(user) {
+  return {
+    id: user.id,
+    ten_dang_nhap: user.ten_dang_nhap,
+    vai_tro: user.vai_tro,
+  };
+}
 
 
 function redirectByRole(user) {
@@ -219,9 +229,12 @@ if (existedUser && existedToken) {
     const u =
       JSON.parse(existedUser);
 
-    console.log(
-      "🔹 User đã đăng nhập:",
-      u
+    const userInfo =
+      getSafeUserInfo(u);
+
+    localStorage.setItem(
+      "user",
+      JSON.stringify(userInfo)
     );
 
     const path =
@@ -238,17 +251,15 @@ if (existedUser && existedToken) {
       );
 
     if (isLoginPage) {
-      redirectByRole(u);
+      redirectByRole(userInfo);
     }
   } catch (error) {
     console.error(
-      "❌ Lỗi đọc user từ localStorage:",
-      error
+      "❌ Lỗi đọc user từ localStorage."
     );
 
-    localStorage.removeItem(
-      "user"
-    );
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
   }
 }
 
@@ -353,10 +364,7 @@ if (!form) {
         const data =
           await res.json();
 
-        console.log(
-          "🔹 Kết quả từ server:",
-          data
-        );
+
 
         if (!res.ok) {
           if (
@@ -408,9 +416,12 @@ if (!form) {
         }
 
 
+        const userInfo =
+          getSafeUserInfo(data.user);
+
         localStorage.setItem(
           "user",
-          JSON.stringify(data.user)
+          JSON.stringify(userInfo)
         );
 
       
@@ -424,18 +435,14 @@ if (!form) {
           "✅ Đăng nhập thành công!"
         );
 
-        console.log(
-          "User lưu vào localStorage:",
-          data.user
-        );
 
+        
         redirectByRole(
-          data.user
+          userInfo
         );
       } catch (err) {
         console.error(
-          "❌ Lỗi API:",
-          err
+          "❌ Lỗi API đăng nhập."
         );
 
         alert(
