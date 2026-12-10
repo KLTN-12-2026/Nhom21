@@ -70,7 +70,25 @@ function getAgeFromDate(dateString) {
 
   return age;
 }
+function isValidRealDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
 
+  const [year, month, day] = value.split("-").map(Number);
+
+  if (year < 1) return false;
+
+  const date = new Date(0);
+  date.setFullYear(year, month - 1, day);
+  date.setHours(0, 0, 0, 0);
+
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+}
 function formatDateOnly(value) {
   if (!value) return "";
 
@@ -220,6 +238,7 @@ function validateHoTen() {
 
 function validateNgaySinh() {
   if (!ngaySinhInput) return true;
+
   const value = ngaySinhInput.value;
 
   if (isEmpty(value)) {
@@ -227,14 +246,46 @@ function validateNgaySinh() {
     return false;
   }
 
-  if (value > getTodayString()) {
-    showError(ngaySinhInput, "Ngày sinh không được lớn hơn ngày hiện tại.");
+  if (!isValidRealDate(value)) {
+    showError(ngaySinhInput, "Ngày sinh không hợp lệ.");
     return false;
   }
 
-  const age = getAgeFromDate(value);
-  if (age < 0 || age > 120) {
-    showError(ngaySinhInput, "Ngày sinh không hợp lệ.");
+  const today = getTodayString();
+
+  if (value > today) {
+    showError(ngaySinhInput, "Ngày sinh không được ở tương lai.");
+    return false;
+  }
+
+  const [birthYear, birthMonth, birthDay] =
+    value.split("-").map(Number);
+
+  const [currentYear, currentMonth, currentDay] =
+    today.split("-").map(Number);
+
+  let age = currentYear - birthYear;
+
+  if (
+    currentMonth < birthMonth ||
+    (currentMonth === birthMonth && currentDay < birthDay)
+  ) {
+    age--;
+  }
+
+  if (age < 18) {
+    showError(
+      ngaySinhInput,
+      "Bạn phải đủ 18 tuổi."
+    );
+    return false;
+  }
+
+  if (age > 100) {
+    showError(
+      ngaySinhInput,
+      "Tuổi không được vượt quá 100."
+    );
     return false;
   }
 
@@ -244,10 +295,16 @@ function validateNgaySinh() {
 
 function validateGioiTinh() {
   if (!gioiTinhSelect) return true;
+
   const value = gioiTinhSelect.value;
 
   if (isEmpty(value)) {
     showError(gioiTinhSelect, "Vui lòng chọn giới tính.");
+    return false;
+  }
+
+  if (!["Nam", "Nữ"].includes(value)) {
+    showError(gioiTinhSelect, "Giới tính không hợp lệ.");
     return false;
   }
 
@@ -331,7 +388,19 @@ function validateDiaChi() {
   }
 
   if (!addressRegex.test(value.trim())) {
-    showError(diaChiInput, "Địa chỉ chỉ được chứa chữ, số và các dấu , . / -; không được ở đầu hoặc cuối.");
+    showError(
+      diaChiInput,
+      "Địa chỉ chỉ được chứa chữ, số và các dấu , . / -; không được ở đầu hoặc cuối."
+    );
+    return false;
+  }
+
+  // BỔ SUNG: Không cho địa chỉ chỉ toàn chữ số
+  if (/^\d+$/.test(value.trim())) {
+    showError(
+      diaChiInput,
+      "Địa chỉ không được chỉ chứa toàn chữ số."
+    );
     return false;
   }
 
@@ -361,7 +430,17 @@ function validateProfileForm() {
 // 6. REALTIME VALIDATION THÔNG TIN CÁ NHÂN
 // ============================
 if (ngaySinhInput) {
-  ngaySinhInput.max = getTodayString();
+  const today = getTodayString();
+
+  const [year, month, day] = today.split("-").map(Number);
+
+  const maxYear = year - 18;
+
+  ngaySinhInput.max =
+    `${maxYear}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+  // Giới hạn 100 tuổi đã kiểm tra trong validateNgaySinh()
+  ngaySinhInput.removeAttribute("min");
 }
 
 if (hoTenInput) {
@@ -430,54 +509,45 @@ if (diaChiInput) {
 
   diaChiInput.addEventListener("blur", validateDiaChi);
 }
-
-// ============================
-// 7. ĐỔ DỮ LIỆU TỪ LOCALSTORAGE
-// ============================
-function fillProfileFromLocalUser() {
-  if (!user) return;
-
-  if (hoTenInput) hoTenInput.value = user.full_name || "";
-  if (sdtInput) sdtInput.value = user.phone || "";
-  if (emailInput) emailInput.value = user.email || "";
-  if (ngaySinhInput) {
-    ngaySinhInput.value = user.ngay_sinh ? formatDateOnly(user.ngay_sinh) : "";
-  }
-  if (gioiTinhSelect) gioiTinhSelect.value = user.gioi_tinh || "";
-  if (diaChiInput) diaChiInput.value = user.dia_chi || "";
-}
-
-// ============================
-// 8. LOAD PROFILE TỪ API
-// ============================
 async function loadProfile() {
   try {
-    fillProfileFromLocalUser();
+    const res = await fetch(
+      `http://localhost:3000/api/hoso/profile/${user.id}`,
+      {
+        headers: getAuthHeaders()
+      }
+    );
 
-    const res = await fetch(`http://localhost:3000/api/hoso/profile/${user.id}`, {
-      headers: getAuthHeaders()
-    });
-
-    // Kiểm tra JWT hết hạn
     if (await checkAuthResponse(res)) return;
 
     if (!res.ok) {
-      console.warn("⚠ Không load được profile, mã:", res.status);
+      console.warn("Không load được profile, mã:", res.status);
       return;
     }
 
     const data = await res.json();
 
-    if (hoTenInput) hoTenInput.value = data.ho_ten || hoTenInput.value;
-    if (ngaySinhInput) {
-      ngaySinhInput.value = data.ngay_sinh ? formatDateOnly(data.ngay_sinh) : ngaySinhInput.value;
-    }
-    if (gioiTinhSelect) gioiTinhSelect.value = data.gioi_tinh || gioiTinhSelect.value;
-    if (sdtInput) sdtInput.value = data.so_dien_thoai || sdtInput.value;
-    if (emailInput) emailInput.value = data.email || emailInput.value;
-    if (diaChiInput) diaChiInput.value = data.dia_chi || diaChiInput.value;
+    if (hoTenInput)
+      hoTenInput.value = data.ho_ten || "";
+
+    if (ngaySinhInput)
+      ngaySinhInput.value = data.ngay_sinh
+        ? formatDateOnly(data.ngay_sinh) : "";
+
+    if (gioiTinhSelect)
+      gioiTinhSelect.value = data.gioi_tinh || "";
+
+    if (sdtInput)
+      sdtInput.value = data.so_dien_thoai || "";
+
+    if (emailInput)
+      emailInput.value = data.email || "";
+
+    if (diaChiInput)
+      diaChiInput.value = data.dia_chi || "";
+
   } catch (err) {
-    console.error("❌ Lỗi load profile:", err);
+    console.error("Lỗi load profile:", err);
   }
 }
 
@@ -578,12 +648,12 @@ async function submitProfileUpdate() {
       return;
     }
 
-    user.full_name = body.ho_ten;
-    user.phone = body.so_dien_thoai;
-    user.email = body.email;
-    user.ngay_sinh = body.ngay_sinh;
-    user.gioi_tinh = body.gioi_tinh;
-    user.dia_chi = body.dia_chi;
+    user = {
+      id: user.id,
+      ten_dang_nhap: user.ten_dang_nhap,
+      vai_tro: user.vai_tro,
+    };
+
     localStorage.setItem("user", JSON.stringify(user));
 
     clearFormMessage();
@@ -605,9 +675,7 @@ if (hoSoForm) {
     e.preventDefault();
     await submitProfileUpdate();
   });
-}
-
-if (btnSave) {
+} else if (btnSave) {
   btnSave.addEventListener("click", async (e) => {
     e.preventDefault();
     await submitProfileUpdate();
@@ -1101,9 +1169,4 @@ confirmPasswordInput?.addEventListener(
   }
 );
 
-
-
-// ============================
-// 11. GỌI KHI MỞ TRANG
-// ============================
 loadProfile();
